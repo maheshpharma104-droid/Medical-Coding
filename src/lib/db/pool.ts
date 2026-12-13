@@ -1,4 +1,5 @@
 import { Pool, type PoolClient } from "pg";
+import { appDatabaseUrl } from "./url";
 
 /**
  * Data-access layer. The application pool connects as the least-privileged
@@ -13,8 +14,7 @@ declare global {
 
 export function getPool(): Pool {
   if (!globalThis.__medcodeiqPool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) throw new Error("DATABASE_URL is not set");
+    const connectionString = appDatabaseUrl();
     globalThis.__medcodeiqPool = new Pool({ connectionString, max: Number(process.env.DB_POOL_MAX ?? 10) });
   }
   return globalThis.__medcodeiqPool;

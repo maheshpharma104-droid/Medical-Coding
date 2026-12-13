@@ -44,3 +44,18 @@ describe("table params (sort/filter/pagination are whitelisted)", () => {
     expect(p.filters).toEqual({ status: "active" }); expect(p.q.length).toBe(80);
   });
 });
+
+import { appDatabaseUrl } from "@/lib/db/url";
+describe("runtime database URL", () => {
+  it("prefers DATABASE_URL", () => {
+    expect(appDatabaseUrl({ DATABASE_URL: "postgres://a@h/db" })).toBe("postgres://a@h/db");
+  });
+  it("derives the least-privileged app role from the owner URL", () => {
+    const u = new URL(appDatabaseUrl({ MIGRATION_DATABASE_URL: "postgres://owner:secret@db.example.test/neondb?sslmode=require", DATABASE_APP_PASSWORD: "p@ss w" }));
+    expect(u.username).toBe("medcodeiq_app"); expect(decodeURIComponent(u.password)).toBe("p@ss w");
+    expect(u.hostname).toBe("db.example.test"); expect(u.searchParams.get("sslmode")).toBe("require");
+  });
+  it("fails clearly when nothing is configured", () => {
+    expect(() => appDatabaseUrl({})).toThrow(/DATABASE_URL/);
+  });
+});
