@@ -45,6 +45,32 @@ describe("code search", () => {
   });
 });
 
+describe("AI suggestions", () => {
+  it("suggest from the note without reading the reference answer, and respect the AI mode", async () => {
+    const id = await alloc(coder, "EM-0001");
+    const r = await withContext(coder, async (c) => {
+      const out = await ws.suggestForCase(c, coder, id, { viewTeam: false, advanced: true });
+      const access = (await c.query("select current_setting('app.answer_access', true) v")).rows[0].v;
+      return { out, access };
+    }, app);
+    expect(r.out.mode).toBe("learning");
+    expect(r.out.suggestions.map((s) => s.code)).toContain("J06.9");
+    expect(r.access === "on").toBe(false);
+    const adv = await alloc(coder, "SRG-0003");
+    const p = await withContext(coder, (c) => ws.suggestForCase(c, coder, adv, { viewTeam: false, advanced: true }), app);
+    expect(p.mode).toBe("practice");
+    expect(p.suggestions.length).toBeLessThanOrEqual(3);
+    await owner.query("update case_allocations set ai_mode = 'assessment' where id = $1", [adv]);
+    const off = await withContext(coder, (c) => ws.suggestForCase(c, coder, adv, { viewTeam: false, advanced: true }), app);
+    expect(off.suggestions).toHaveLength(0);
+    await owner.query("update case_allocations set ai_mode = 'practice' where id = $1", [adv]);
+  });
+  it("refuses another tenant's case", async () => {
+    const id = await alloc(coder, "EM-0001");
+    await expect(withContext(otherStudent, (c) => ws.suggestForCase(c, otherStudent, id, { viewTeam: false, advanced: false }), app)).rejects.toThrow();
+  });
+});
+
 describe("coding workflow", () => {
   it("save moves the case to in progress and stores the draft", async () => {
     const id = await alloc(coder, "HCC-0001");

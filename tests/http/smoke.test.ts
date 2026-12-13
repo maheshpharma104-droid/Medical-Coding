@@ -50,7 +50,7 @@ describe("authenticated pages", () => {
   it("overview shows the demo label and live counts", async () => {
     const html = await (await get("/app", "student")).text();
     expect(html).toContain("Demo account");
-    expect(html).toContain("Module availability");
+    expect(html).toContain("What is built so far");
   });
   it("planned modules are labelled, not faked", async () => {
     const html = await (await get("/app/encoder", "student")).text();
@@ -115,7 +115,14 @@ describe("coding workspace pages", () => {
     expect(html).toContain("Fictional medical record — educational use only.");
     expect(html).toContain("Selected codes");
     expect(html).toContain("Code search");
+    expect(html).toContain("AI suggestions");
     expect(html).not.toContain("SYN-EM-OFN3"); // answer key never sent to the browser before submission
+  });
+  it("dashboard offers Start coding and the menu groups unbuilt modules under Coming soon", async () => {
+    const html = await (await get("/app", "coder")).text();
+    expect(html).toContain("Start coding");
+    expect(html).toMatch(/href="\/app\/worklist\/[0-9a-f-]{36}"/);
+    expect(html).toContain("Coming soon");
   });
   it("another user's case id returns 404", async () => {
     const id = await allocFor("coder@lumenridge.demo.medcodeiq.test", "HCC-0002");

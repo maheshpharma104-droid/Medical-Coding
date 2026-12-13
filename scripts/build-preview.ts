@@ -50,7 +50,7 @@ async function asset(url: string): Promise<string> {
   return name;
 }
 
-const BANNER = `<div id="pv-banner" role="note">Static preview of MedCodeIQ Phase 1: real screens captured from the running app on 13 Dec 2026, with fictional demo data. Signed in as <b>Casey Menon (demo), Professional Coder</b>. <b>My Worklist and the coding workspace are interactive</b> (saved in this browser only). Other pages are snapshots: their search, forms and buttons do not work here.</div>`;
+const BANNER = `<div id="pv-banner" role="note">Static preview of MedCodeIQ Phase 1: real screens captured from the running app on 13 Dec 2026, with fictional demo data. Signed in as <b>Casey Menon (demo), Professional Coder</b>. <b>Code charts (Worklist), the coding screen and its AI suggestions are interactive</b> (saved in this browser only). Other pages are snapshots: their search, forms and buttons do not work here.</div>`;
 const PV_CSS = `<style>#pv-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#10243E;color:#E8EEF6;font:12px/1.4 system-ui,sans-serif;padding:7px 14px;border-top:2px solid #00A896}#pv-banner b{color:#14C7B2}body{padding-bottom:34px}.h-dvh{height:calc(100dvh - 34px)!important}</style>`;
 const PV_JS = `<script>{const r=document.documentElement;try{if(r.dataset.theme==='dark'||(!r.dataset.theme&&localStorage.getItem('mcq-theme')==='dark'))r.classList.add('dark')}catch(e){if(r.dataset.theme==='dark')r.classList.add('dark')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.getAttribute('aria-label')||'';if(/theme/i.test(l)){e.preventDefault();const d=!r.classList.contains('dark');r.classList.toggle('dark',d);try{localStorage.setItem('mcq-theme',d?'dark':'light')}catch(x){}return}

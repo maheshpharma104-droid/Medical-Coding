@@ -7,6 +7,7 @@ import { recordAudit, type DbContext } from "../db/pool";
 import type { CodeInfo, CodeLine, CodeSystem, Alert } from "../coding/types";
 import { validateCoding, hasBlockingErrors } from "../coding/validate";
 import { scoreSubmission, type RefLine, type ScoreResult } from "../coding/score";
+import { suggestCodes, type AiMode, type SuggestCandidate, type SuggestResult } from "../coding/suggest";
 
 export const CodeLineInput = z.object({
   system: z.enum(["ICD10CM", "SYNTH_CPT"]),
@@ -149,6 +150,23 @@ export async function buildLookup(c: PoolClient, lines: CodeLine[], onDate: stri
     want = next;
   }
   return (system: CodeSystem, code: string) => map.get(`${system}:${code}`) ?? null;
+}
+
+/** Educational keyword-based suggestions for a case. Reads only the note and the loaded code set,
+ * never the reference answer. Refused in Assessment mode. */
+export async function suggestForCase(c: PoolClient, ctx: DbContext, allocationId: string, perms: { viewTeam: boolean; advanced: boolean }): Promise<SuggestResult> {
+  const w = await loadWorkspace(c, ctx, allocationId, perms);
+  const mode = (["learning", "practice", "assessment"].includes(w.allocation.aiMode) ? w.allocation.aiMode : "practice") as AiMode;
+  if (mode === "assessment") return suggestCodes([], [], "assessment");
+  const rows = (await c.query(
+    `${CODE_SELECT} and r.code_system = any($2) and c.is_billable`, [w.case.date, ["ICD10CM", "SYNTH_CPT"]])).rows;
+  const syn = new Map<number, string[]>();
+  if (rows.length) for (const r of (await c.query("select code_id, term from code_synonyms where code_id = any($1)", [rows.map((r) => Number(r.id))])).rows) {
+    const l = syn.get(Number(r.code_id)) ?? []; l.push(r.term); syn.set(Number(r.code_id), l);
+  }
+  const candidates: SuggestCandidate[] = rows.map((r) => ({ system: r.code_system, code: r.code, desc: r.long_desc, billable: r.is_billable, synonyms: syn.get(Number(r.id)) ?? [] }));
+  const sections = w.documents.flatMap((d) => d.sections.map((s) => ({ document: d.title, heading: s.heading, text: s.text })));
+  return suggestCodes(sections, candidates, mode, new Set(w.lines.map((l) => `${l.system}:${l.code}`)));
 }
 
 // ---------------------------------------------------------------- mutations

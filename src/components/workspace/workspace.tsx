@@ -4,11 +4,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ChevronLeft, CircleHelp, Info, Loader2, Maximize2, Minimize2,
-  PauseCircle, PlayCircle, Plus, Save, Search, Send, ShieldCheck, Star, Trash2, XCircle, MessageSquareText,
+  PauseCircle, PlayCircle, Plus, Save, Search, Send, ShieldCheck, Sparkles, Star, Trash2, XCircle, MessageSquareText,
 } from "lucide-react";
 import type { Alert, CodeInfo, CodeLine } from "@/lib/coding/types";
 import type { ScoreResult } from "@/lib/coding/score";
 import type { WorkspaceCase } from "@/lib/services/workspace";
+import type { SuggestResult, Suggestion } from "@/lib/coding/suggest";
 
 export interface SavePayload { lines: CodeLine[]; notes: string; elapsedSec: number }
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -21,6 +22,7 @@ export interface WorkspaceApi {
   resume(): Promise<ApiResult<null>>;
   query(type: string, question: string): Promise<ApiResult<null>>;
   reload(): Promise<ApiResult<WorkspaceCase>>;
+  suggest(): Promise<ApiResult<SuggestResult>>;
   worklistHref: string;
 }
 
@@ -44,7 +46,11 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [dirty, setDirty] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
-  const [rightTab, setRightTab] = useState<"search" | "validation" | "result" | "history">(initial.score ? "result" : "search");
+  const aiOn = initial.allocation.aiMode !== "assessment";
+  const [rightTab, setRightTab] = useState<"ai" | "search" | "validation" | "result" | "history">(initial.score ? "result" : aiOn && !initial.readOnly ? "ai" : "search");
+  const [find, setFind] = useState("");
+  const [ai, setAi] = useState<SuggestResult | null>(null);
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [focus, setFocus] = useState(false);
   const [dialog, setDialog] = useState<null | "hold" | "query" | "submit">(null);
   const [widths, setWidths] = useState<[number, number]>([38, 34]);
@@ -99,12 +105,19 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
   }, [dirty]);
 
   const edit = (fn: (ls: CodeLine[]) => CodeLine[]) => { setLines((ls) => fn(ls)); setDirty(true); };
-  const add = (c: CodeInfo) => {
+  const add = (c: CodeInfo, evidence = "") => {
     if (readOnly) return;
     setInfo((p) => ({ ...p, [k(c)]: c }));
-    edit((ls) => ls.some((l) => k(l) === k(c)) ? ls : [...ls, { system: c.system as CodeLine["system"], code: c.code, primary: ls.length === 0, modifiers: [], units: 1, evidence: "" }]);
+    edit((ls) => ls.some((l) => k(l) === k(c)) ? ls : [...ls, { system: c.system as CodeLine["system"], code: c.code, primary: ls.length === 0, modifiers: [], units: 1, evidence: evidence.slice(0, 500) }]);
     setSelected(lines.length);
   };
+  const loadSuggestions = () => run("ai", () => api.suggest(), (d) => { setAi(d); setDismissed(new Set()); });
+  const accept = (sg: Suggestion) => run("accept", () => api.search(sg.code, sg.system === "SYNTH_CPT" ? "SYNTH_CPT" : "ICD10CM"), (list) => {
+    const ci = list.find((x) => x.code === sg.code && x.system === sg.system);
+    if (!ci) { setMessage({ tone: "error", text: `${sg.code} is not in the loaded code set for this date.` }); return; }
+    add(ci, `${sg.section}: ${sg.evidence}`);
+    setMessage({ tone: "ok", text: `${sg.code} added. Check its sequence and evidence, then validate.` });
+  });
   const move = (i: number, d: -1 | 1) => edit((ls) => { const j = i + d; if (j < 0 || j >= ls.length) return ls; const n = [...ls]; [n[i], n[j]] = [n[j], n[i]]; setSelected(j); return n; });
   const remove = (i: number) => { edit((ls) => ls.filter((_, x) => x !== i)); setSelected(null); };
   const setPrimary = (i: number) => edit((ls) => ls.map((l, x) => ({ ...l, primary: x === i })));
@@ -145,7 +158,7 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
             <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-medium ${STATUS_TONE[a.status] ?? ""}`}>{label(a.status)}</span>
             <span className="inline-flex rounded border border-line px-1.5 py-px text-[11px] text-muted">{c.difficulty}</span>
           </p>
-          <p className="text-xs text-muted">{c.age} y, {c.sex} · {c.encounterType} · POS {c.pos} · DOS {c.date} · {a.projectCode} {a.projectName}</p>
+          <p className="text-xs text-muted">{c.age} y, {c.sex} · {c.encounterType} · POS {c.pos} · DOS {c.date} · {a.projectCode} {a.projectName} · {a.aiMode.charAt(0).toUpperCase() + a.aiMode.slice(1)} mode</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {readOnly && <span className="text-xs text-muted mr-1">Read only</span>}
@@ -167,7 +180,7 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
       {/* Panels */}
       <div ref={gridRef} className="flex-1 min-h-0 grid gap-0 rounded-lg border border-line bg-panel overflow-hidden"
         style={{ gridTemplateColumns: `${widths[0]}% 6px ${widths[1]}% 6px minmax(0,1fr)` }}>
-        <DocumentsPanel data={data} />
+        <DocumentsPanel data={data} q={find} setQ={setFind} />
         <div role="separator" aria-orientation="vertical" aria-label="Resize documents panel" onPointerDown={startDrag(0)} className="cursor-col-resize bg-line/60 hover:bg-royal/40" />
         {/* Centre */}
         <section className="flex flex-col min-h-0" aria-label="Selected codes">
@@ -236,12 +249,15 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
         <div role="separator" aria-orientation="vertical" aria-label="Resize codes panel" onPointerDown={startDrag(1)} className="cursor-col-resize bg-line/60 hover:bg-royal/40" />
         {/* Right */}
         <section className="flex flex-col min-h-0" aria-label="Encoder and validation">
-          <div role="tablist" className="h-10 shrink-0 flex items-center gap-1 px-2 border-b border-line">
-            {([["search", "Code search"], ["validation", `Validation${alerts ? ` (${errorCount}/${warnCount})` : ""}`], ...(score ? [["result", "Result"]] : []), ["history", "History"]] as [typeof rightTab, string][]).map(([t, lbl]) => (
-              <button key={t} role="tab" aria-selected={rightTab === t} onClick={() => setRightTab(t)} className={`h-7 px-2 rounded text-xs font-medium ${rightTab === t ? "bg-subtle text-ink" : "text-muted hover:text-ink"}`}>{lbl}</button>
+          <div role="tablist" className="h-10 shrink-0 flex items-center gap-1 px-2 border-b border-line overflow-x-auto">
+            {([...(aiOn ? [["ai", "AI suggestions"]] : []), ["search", "Code search"], ["validation", `Validation${alerts ? ` (${errorCount}/${warnCount})` : ""}`], ...(score ? [["result", "Result"]] : []), ["history", "History"]] as [typeof rightTab, string][]).map(([t, lbl]) => (
+              <button key={t} role="tab" aria-selected={rightTab === t} onClick={() => setRightTab(t)} className={`h-7 px-2 rounded text-xs font-medium whitespace-nowrap inline-flex items-center gap-1 ${rightTab === t ? "bg-subtle text-ink" : "text-muted hover:text-ink"}`}>{t === "ai" && <Sparkles size={12} className="text-accent" />}{lbl}</button>
             ))}
           </div>
           <div className="flex-1 overflow-y-auto">
+            {!aiOn && rightTab === "search" && <p className="mx-3 mt-3 rounded-md bg-subtle px-2 py-1.5 text-[11px] text-muted">AI suggestions are switched off in Assessment mode.</p>}
+            {rightTab === "ai" && aiOn && <AiPanel mode={a.aiMode} result={ai} busy={busy} readOnly={readOnly} selectedKeys={new Set(lines.map(k))} dismissed={dismissed}
+              onLoad={loadSuggestions} onAccept={accept} onDismiss={(sg) => setDismissed((d) => new Set(d).add(k(sg)))} onShow={(sg) => setFind(sg.evidence)} />}
             {rightTab === "search" && <SearchPanel api={api} inputRef={searchRef} onAdd={add} readOnly={readOnly} selectedKeys={new Set(lines.map(k))} />}
             {rightTab === "validation" && <ValidationPanel alerts={alerts} />}
             {rightTab === "result" && score && <ResultPanel score={score} />}
@@ -271,9 +287,16 @@ function IconBtn({ label, onClick, children, active }: { label: string; onClick:
   return <button type="button" aria-label={label} title={label} onClick={(e) => { e.stopPropagation(); onClick(); }} className={`h-7 w-7 grid place-items-center rounded hover:bg-subtle ${active ? "text-accent" : "text-muted"}`}>{children}</button>;
 }
 
-function DocumentsPanel({ data }: { data: WorkspaceCase }) {
+function DocumentsPanel({ data, q, setQ }: { data: WorkspaceCase; q: string; setQ: (q: string) => void }) {
   const [doc, setDoc] = useState(0);
-  const [q, setQ] = useState("");
+  const articleRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (q.length <= 20) return;
+    setTimeout(() => {
+      const art = articleRef.current, m = art?.querySelector("mark") as HTMLElement | null;
+      if (art && m) art.scrollTo({ top: Math.max(0, m.getBoundingClientRect().top - art.getBoundingClientRect().top + art.scrollTop - art.clientHeight / 3), behavior: "smooth" });
+    }, 0);
+  }, [q]);
   const d = data.documents[doc];
   const re = useMemo(() => (q.trim().length >= 2 ? new RegExp(`(${q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi") : null), [q]);
   const hits = useMemo(() => (re && d ? d.sections.reduce((n, s) => n + (s.text.match(re)?.length ?? 0) + (s.heading.match(re)?.length ?? 0), 0) : 0), [re, d]);
@@ -296,7 +319,7 @@ function DocumentsPanel({ data }: { data: WorkspaceCase }) {
           <div className="flex gap-1 px-2 pb-2">{data.documents.map((x, i) => <button key={x.id} onClick={() => setDoc(i)} className={`h-7 px-2 rounded text-xs ${i === doc ? "bg-subtle" : "text-muted"}`}>{x.title}</button>)}</div>
         )}
       </header>
-      <article className="flex-1 overflow-y-auto px-4 py-3 text-[13px] leading-relaxed">
+      <article ref={articleRef} className="flex-1 overflow-y-auto px-4 py-3 text-[13px] leading-relaxed">
         {d && <>
           <p className="text-[11px] text-warning-ink font-medium mb-2">Fictional medical record — educational use only.</p>
           <h3 className="font-semibold">{d.title}</h3>
@@ -368,6 +391,50 @@ function SearchPanel({ api, inputRef, onAdd, readOnly, selectedKeys }: { api: Wo
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+function AiPanel({ mode, result, busy, readOnly, selectedKeys, dismissed, onLoad, onAccept, onDismiss, onShow }: {
+  mode: string; result: SuggestResult | null; busy: string | null; readOnly: boolean; selectedKeys: Set<string>; dismissed: Set<string>;
+  onLoad: () => void; onAccept: (s: Suggestion) => void; onDismiss: (s: Suggestion) => void; onShow: (s: Suggestion) => void;
+}) {
+  const visible = result?.suggestions.filter((s) => !dismissed.has(k(s))) ?? [];
+  return (
+    <div className="p-3 space-y-3">
+      <div className="rounded-md border border-teal/40 bg-teal/5 p-3 text-xs space-y-1">
+        <p className="font-semibold flex items-center gap-1.5"><Sparkles size={13} className="text-accent" />AI coding suggestions
+          <span className="ml-auto text-[10px] rounded border border-line px-1 font-normal text-muted">{mode === "practice" ? "Practice mode: max 3 hints" : "Learning mode"}</span></p>
+        <p className="text-muted">Educational only. You decide: nothing is added until you press <b>Accept</b>, and every accepted code still needs your review and validation.</p>
+        <p className="text-muted">This version reads the note with simple keyword rules. Full AI suggestions (language model) come in Phase 7.</p>
+      </div>
+      <button className={`${btn} w-full justify-center h-9 bg-navy text-white border-navy hover:bg-navy-800 dark:bg-teal dark:text-navy-900 dark:border-teal`} onClick={onLoad} disabled={!!busy}>
+        {busy === "ai" ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{result ? "Read the note again" : "Read the note and suggest codes"}
+      </button>
+      {result && visible.length === 0 && <p className="text-xs text-muted text-center py-2">No further suggestions. Use Code search for anything else.</p>}
+      <ul className="space-y-2">
+        {visible.map((s) => {
+          const added = selectedKeys.has(k(s));
+          return (
+            <li key={k(s)} className="rounded-md border border-line p-2 text-xs">
+              <p className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-mono font-semibold">{s.code}</span>
+                <span className={`text-[10px] rounded border px-1 ${s.confidence === "strong" ? "border-success/40 text-success-ink" : "border-warning/40 text-warning-ink"}`}>{s.confidence === "strong" ? "Strong match" : "Possible match"}</span>
+                {s.system === "SYNTH_CPT" && <span className="text-[10px] rounded border border-royal/40 text-royal dark:text-royal-bright px-1">synthetic</span>}
+              </p>
+              <p>{s.desc}</p>
+              <blockquote className="mt-1 border-l-2 border-teal pl-2 text-muted"><span className="text-[10px] uppercase tracking-wide">{s.section}</span><br />&ldquo;{s.evidence}&rdquo;</blockquote>
+              <p className="mt-1 text-[11px] text-muted">{s.reason}</p>
+              <div className="mt-1.5 flex gap-1.5">
+                <button className={`${btn} h-7`} disabled={readOnly || added || !!busy} onClick={() => onAccept(s)}>{added ? <CheckCircle2 size={13} /> : <Plus size={13} />}{added ? "Accepted" : "Accept"}</button>
+                <button className={`${btn} h-7`} onClick={() => onShow(s)}><Search size={13} />Show in note</button>
+                <button className={`${btn} h-7`} onClick={() => onDismiss(s)} disabled={added}>Dismiss</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {result && <ul className="space-y-1 text-[11px] text-muted list-disc pl-4">{result.notes.map((n, i) => <li key={i}>{n}</li>)}{result.limitedTo && <li>More matches exist; practice mode hides them.</li>}</ul>}
     </div>
   );
 }

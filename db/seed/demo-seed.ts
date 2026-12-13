@@ -1,7 +1,7 @@
 /* Seeds the demo code subset, fictional cases and demo worklist allocations. Idempotent. */
 import type { Client } from "pg";
 import { ICD10CM_DEMO, ICD10CM_DEMO_RELEASE, SYNTHETIC_PROCEDURES, HCPCS_MODIFIERS, type DemoCode } from "./demo-codes";
-import { DEMO_CASES } from "./demo-cases";
+import { DEMO_CASES, demoAiMode } from "./demo-cases";
 
 async function upsertRelease(c: Client, r: { system: string; version: string; source: string; url: string | null; effective: string; expires: string | null; licence: string; notes: string }) {
   const { rows } = await c.query(
@@ -60,11 +60,11 @@ export async function seedDemoCoding(c: Client, tenantIds: Record<string, string
       const caseId = (await c.query("select id from medical_cases where case_code = $1", [k.code])).rows[0].id;
       const projectId = (await c.query("select id from projects where code = $1 and institution_id is null", [k.projectCode])).rows[0].id;
       const exists = await c.query("select 1 from case_allocations where case_id = $1 and assigned_to = $2", [caseId, u.id]);
-      if (exists.rowCount) continue;
+      if (exists.rowCount) { await c.query("update case_allocations set ai_mode = $3 where case_id = $1 and assigned_to = $2", [caseId, u.id, demoAiMode(k)]); continue; }
       await c.query(
         `insert into case_allocations(institution_id, project_id, case_id, assigned_to, assigned_by, priority, status, assigned_at, due_at, ai_mode)
-         values ($1,$2,$3,$4,$5,$6,'assigned', now(), now() + make_interval(days => $7), 'learning')`,
-        [u.institution_id, projectId, caseId, u.id, lead, i % 4 === 0 ? "high" : "normal", 2 + (i % 3)]);
+         values ($1,$2,$3,$4,$5,$6,'assigned', now(), now() + make_interval(days => $7), $8)`,
+        [u.institution_id, projectId, caseId, u.id, lead, i % 4 === 0 ? "high" : "normal", 2 + (i % 3), demoAiMode(k)]);
       n++;
     }
     return n;

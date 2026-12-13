@@ -9,7 +9,8 @@ import { scoreSubmission, type ScoreResult, type RefLine } from "@/lib/coding/sc
 import type { Alert, CodeInfo, CodeLine, CodeSystem } from "@/lib/coding/types";
 import type { WorkspaceCase } from "@/lib/services/workspace";
 import { ICD10CM_DEMO, ICD10CM_DEMO_RELEASE, SYNTHETIC_PROCEDURES, HCPCS_MODIFIERS, type DemoCode } from "../db/seed/demo-codes";
-import { DEMO_CASES, type DemoCase } from "../db/seed/demo-cases";
+import { DEMO_CASES, demoAiMode, type DemoCase } from "../db/seed/demo-cases";
+import { suggestCodes, type AiMode } from "@/lib/coding/suggest";
 import { PROJECT_TEMPLATES } from "../db/seed/catalogue";
 
 const STORE = "mcq-preview-v1";
@@ -53,7 +54,7 @@ function toWorkspace(k: DemoCase): WorkspaceCase {
   const codeInfo: Record<string, CodeInfo> = {};
   for (const l of s.lines) { const i = lookup(l.system, l.code); if (i) codeInfo[`${l.system}:${l.code}`] = strip(i as CodeInfo & { synonyms: string[] }); }
   return {
-    allocation: { id: k.code, status: s.status, priority: "normal", dueAt: null, timeSpentSec: s.time, aiMode: "learning", projectCode: k.projectCode, projectName: projectOf(k).name, assignedTo: "me", assigneeName: CODER },
+    allocation: { id: k.code, status: s.status, priority: "normal", dueAt: null, timeSpentSec: s.time, aiMode: demoAiMode(k), projectCode: k.projectCode, projectName: projectOf(k).name, assignedTo: "me", assigneeName: CODER },
     case: { id: k.code, code: k.code, kind: k.kind, specialty: k.specialty, encounterType: k.encounterType, pos: k.pos, difficulty: k.difficulty, patientId: k.patientId, patient: k.patient, sex: k.sex, age: k.age, date: k.date, provider: k.provider, hasQueryOpportunity: k.query },
     documents: k.docs.map((d, i) => ({ id: `${k.code}-${i}`, type: d.type, title: d.title, date: d.date, sections: d.sections })),
     lines: s.lines, notes: s.notes, attempt: s.attempt, validation: s.validation, score: s.score, history: s.history, queries: s.queries,
@@ -94,6 +95,12 @@ function apiFor(k: DemoCase): WorkspaceApi {
     resume: () => { const s = get(k.code); if (!["on_hold", "query_raised"].includes(s.status)) return fail("Only a held or queried case can be resumed."); put(k.code, { ...go(s, "in_progress"), queries: s.queries.map((q) => ({ ...q, status: "closed" })) }); return ok(null); },
     query: (type, question) => { const s = get(k.code); if (s.status !== "in_progress") return fail("Save a draft before raising a query."); put(k.code, { ...go(s, "query_raised"), queries: [...s.queries, { id: String(Date.now()), type, question, status: "open", at: new Date().toISOString() }] }); return ok(null); },
     reload: () => ok(toWorkspace(k)),
+    suggest: () => {
+      const cands = [...table.values()].filter((c) => c.system !== "HCPCS" && k.date >= c.release.effective && (!c.release.expires || k.date < c.release.expires))
+        .map((c) => ({ system: c.system, code: c.code, desc: c.desc, billable: c.billable, synonyms: c.synonyms }));
+      const sections = k.docs.flatMap((d) => d.sections.map((s) => ({ document: d.title, heading: s.heading, text: s.text })));
+      return ok(suggestCodes(sections, cands, demoAiMode(k) as AiMode, new Set(get(k.code).lines.map((l) => `${l.system}:${l.code}`))));
+    },
   };
 }
 

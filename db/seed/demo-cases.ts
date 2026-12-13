@@ -11,6 +11,9 @@ export interface DemoCase {
   answer: RefCode[]; alternatives?: RefCode[][];
 }
 
+/** AI suggestion mode for demo allocations: learning for beginner/intermediate, practice (limited hints) for advanced. */
+export const demoAiMode = (k: Pick<DemoCase, "difficulty">) => (k.difficulty === "advanced" ? "practice" : "learning");
+
 export const DEMO_CASES: DemoCase[] = [
   // ------------------------------------------------------------------ HCC
   {

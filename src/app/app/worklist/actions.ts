@@ -55,3 +55,7 @@ export async function queryAction(allocationId: string, type: string, question: 
   const s = await requirePermission("worklist.own");
   return wrap(async () => { await withContext(dbContext(s), (c) => ws.raiseQuery(c, dbContext(s), allocationId, { type, question })); return null; });
 }
+export async function suggestAction(allocationId: string) {
+  const s = await requireAnyPermission(["worklist.own", "worklist.view_team"]);
+  return wrap(() => withContext(dbContext(s), (c) => ws.suggestForCase(c, dbContext(s), allocationId, { viewTeam: hasPermission(s, "worklist.view_team"), advanced: hasPermission(s, "cases.view_advanced") })));
+}

@@ -14,7 +14,11 @@ dates, excludes1/use-additional/code-first notes, one primary, E/M rules, BMI, I
 synthetic bundling), hold, provider query, submit with a preliminary accuracy result against the reference answer
 (answer keys stay on the server). 9 fictional cases (3 HCC, 3 E/M, 3 surgery) on a labelled ICD-10-CM demo subset of
 about 80 codes and synthetic procedure identifiers. Interactive static preview built by `scripts/build-preview.ts`.
-120 passing tests.
+AI suggestions panel in the workspace: rule- and keyword-based (no language model), reads only the note and the
+loaded code set (never the reference answer), shows the supporting sentence, coder must accept each code. Full list in
+Learning mode, at most 3 hints in Practice mode, off in Assessment mode. E/M levels are not suggested. It misses codes and
+can suggest wrong ones (e.g. I10 next to CKD; the panel then points to I12). Language-model suggestions are Phase 7.
+Sidebar shows only working modules; unbuilt ones sit under a collapsed "Coming soon" group. Dashboard has a Start coding card.
 
 ## Not built yet (clearly labelled in the app)
 Full code-set import, encoder, case library, AI assistant, assessments, certificates, quality audit UI, analytics, dictionary,

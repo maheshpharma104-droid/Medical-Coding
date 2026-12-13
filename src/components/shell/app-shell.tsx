@@ -86,31 +86,26 @@ export function AppShell({ modules, user, unread, projects, selectedProject, chi
         </div>
         <nav className="flex-1 overflow-y-auto py-2">
           {GROUPS.map((g) => {
-            const items = modules.filter((m) => m.group === g);
+            const items = modules.filter((m) => m.group === g && m.status !== "planned");
             if (!items.length) return null;
             return (
               <div key={g} className="mb-2">
                 {!collapsed && <p className="px-4 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#7F93AE]">{g}</p>}
-                <ul>
-                  {items.map((m) => {
-                    const Icon = ICONS[m.icon];
-                    const isActive = active?.key === m.key;
-                    return (
-                      <li key={m.key}>
-                        <Link href={m.href} title={collapsed ? m.label : undefined} aria-current={isActive ? "page" : undefined}
-                          className={`mx-2 flex items-center gap-2.5 rounded-md px-2 h-8 ${isActive ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}>
-                          {Icon && <Icon size={16} className={isActive ? "text-teal-bright" : ""} aria-hidden />}
-                          {!collapsed && <span className="truncate flex-1">{m.label}</span>}
-                          {!collapsed && m.status === "planned" && <span className="text-[9px] rounded px-1 border border-white/15 text-[#7F93AE]">P{m.phase}</span>}
-                          {!collapsed && m.key === "notifications" && unread > 0 && <span className="text-[10px] rounded-full bg-teal text-navy-900 px-1.5 font-semibold tabular">{unread}</span>}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ul>{items.map((m) => <NavItem key={m.key} m={m} active={active?.key === m.key} collapsed={collapsed} unread={unread} />)}</ul>
               </div>
             );
           })}
+          {!collapsed && modules.some((m) => m.status === "planned") && (
+            <details className="mt-2 border-t border-white/10 pt-2 group" open={modules.some((m) => m.status === "planned" && active?.key === m.key) || undefined}>
+              <summary className="mx-2 px-2 h-8 flex items-center gap-2 rounded-md cursor-pointer list-none text-[#7F93AE] hover:text-white hover:bg-white/5">
+                <ChevronsRight size={14} className="transition-transform group-open:rotate-90" aria-hidden />
+                <span className="text-[11px] font-semibold uppercase tracking-wider">Coming soon</span>
+                <span className="ml-auto text-[10px] rounded px-1 border border-white/15">{modules.filter((m) => m.status === "planned").length}</span>
+              </summary>
+              <p className="px-4 py-1 text-[11px] text-[#7F93AE]">Not built yet. Each page says which phase delivers it.</p>
+              <ul className="opacity-80">{modules.filter((m) => m.status === "planned").map((m) => <NavItem key={m.key} m={m} active={active?.key === m.key} collapsed={false} unread={0} />)}</ul>
+            </details>
+          )}
         </nav>
         <button onClick={toggleSidebar} className="h-10 flex items-center gap-2 px-4 border-t border-white/10 hover:text-white" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
           {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /><span className="text-xs">Collapse</span><kbd className="ml-auto text-[10px] text-[#7F93AE]">[</kbd></>}
@@ -169,6 +164,21 @@ export function AppShell({ modules, user, unread, projects, selectedProject, chi
   );
 }
 
+function NavItem({ m, active, collapsed, unread }: { m: ShellModule; active: boolean; collapsed: boolean; unread: number }) {
+  const Icon = ICONS[m.icon];
+  return (
+    <li>
+      <Link href={m.href} title={collapsed ? m.label : undefined} aria-current={active ? "page" : undefined}
+        className={`mx-2 flex items-center gap-2.5 rounded-md px-2 h-8 ${active ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}>
+        {Icon && <Icon size={16} className={active ? "text-teal-bright" : ""} aria-hidden />}
+        {!collapsed && <span className="truncate flex-1">{m.label}</span>}
+        {!collapsed && m.status === "planned" && <span className="text-[9px] rounded px-1 border border-white/15 text-[#7F93AE]">P{m.phase}</span>}
+        {!collapsed && m.key === "notifications" && unread > 0 && <span className="text-[10px] rounded-full bg-teal text-navy-900 px-1.5 font-semibold tabular">{unread}</span>}
+      </Link>
+    </li>
+  );
+}
+
 function ShortcutHelp({ modules, onClose }: { modules: ShellModule[]; onClose: () => void }) {
   const rows: [string, string][] = [["Ctrl K or /", "Search"], ["[", "Collapse or expand sidebar"], ["?", "Show this help"], ["Esc", "Close dialogs"],
     ...modules.filter((m) => m.shortcut).map((m) => [m.shortcut!, `Go to ${m.label}`] as [string, string])];
@@ -192,7 +202,7 @@ function buildCrumbs(pathname: string, active?: ShellModule) {
     const rest = decodeURIComponent(pathname.slice(active.href.length + 1)).split("/")[0];
     crumbs.push({ label: rest, href: pathname });
   }
-  if (!active || active.href === "/app") crumbs[0] = { label: "Overview Dashboard", href: "/app" };
+  if (!active || active.href === "/app") crumbs[0] = { label: "Dashboard", href: "/app" };
   return crumbs;
 }
 
