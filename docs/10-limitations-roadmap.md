@@ -5,7 +5,7 @@ Architecture, original brand set, full database schema (64 tables, RLS), authent
 RBAC for 7 roles and 30 permissions, application shell (17 modules, collapsible sidebar, global search, project selector,
 notifications, breadcrumbs, light/dark themes, keyboard shortcuts), working pages for Overview, Projects (list, detail,
 create, activate/archive), Notifications, Administration (users, tenants, permission matrix, audit trail),
-Coding Guidelines (reference-data registry), Learning catalogue, Subscription & Settings. 77 passing tests.
+Coding Guidelines (reference-data registry), Learning catalogue, Subscription & Settings. 82 passing tests.
 
 ## Not built yet (clearly labelled in the app)
 Worklist, encoder, case library, AI assistant, assessments, certificates, quality audit UI, analytics, dictionary,

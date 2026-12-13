@@ -5,12 +5,12 @@ Command: `MCQ_BASE_URL=http://localhost:3100 npx vitest run` with `next start` s
 
 ## Result
 
-**77 tests, 77 passed, 0 failed** across 6 files. Test database rebuilt from migrations + seed before the run.
+**82 tests, 82 passed, 0 failed** across 6 files (re-run after adding the hosted-preview build; first Phase 1 run was 77 of 77). Test database rebuilt from migrations + seed before the run.
 
 | Suite | Type | Tests | Result |
 |---|---|---|---|
 | tests/unit/rbac.test.ts | Unit | 9 | Pass |
-| tests/unit/password-and-params.test.ts | Unit | 8 | Pass |
+| tests/unit/password-and-params.test.ts | Unit | 13 | Pass |
 | tests/unit/catalogue.test.ts | Unit | 5 | Pass |
 | tests/integration/security.test.ts | Integration (real Postgres, runtime role) | 17 | Pass |
 | tests/integration/workflow-and-auth.test.ts | Integration (real Postgres) | 14 | Pass |

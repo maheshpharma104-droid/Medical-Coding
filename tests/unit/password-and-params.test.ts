@@ -47,8 +47,16 @@ describe("table params (sort/filter/pagination are whitelisted)", () => {
 
 import { appDatabaseUrl } from "@/lib/db/url";
 describe("runtime database URL", () => {
-  it("prefers DATABASE_URL", () => {
-    expect(appDatabaseUrl({ DATABASE_URL: "postgres://a@h/db" })).toBe("postgres://a@h/db");
+  it("uses DATABASE_URL when it already uses the app role", () => {
+    const url = "postgres://medcodeiq_app:x@h/test_db";
+    expect(appDatabaseUrl({ DATABASE_URL: url, MIGRATION_DATABASE_URL: "postgres://owner@h/other", DATABASE_APP_PASSWORD: "p" })).toBe(url);
+  });
+  it("never runs as an owner-role DATABASE_URL", () => {
+    expect(() => appDatabaseUrl({ DATABASE_URL: "postgres://owner:x@h/db" })).toThrow(/medcodeiq_app/);
+  });
+  it("ignores an injected owner-role DATABASE_URL when the app role can be derived", () => {
+    const u = new URL(appDatabaseUrl({ DATABASE_URL: "postgres://owner:x@h/db", MIGRATION_DATABASE_URL: "postgres://owner:x@h/db", DATABASE_APP_PASSWORD: "p" }));
+    expect(u.username).toBe("medcodeiq_app");
   });
   it("derives the least-privileged app role from the owner URL", () => {
     const u = new URL(appDatabaseUrl({ MIGRATION_DATABASE_URL: "postgres://owner:secret@db.example.test/neondb?sslmode=require", DATABASE_APP_PASSWORD: "p@ss w" }));

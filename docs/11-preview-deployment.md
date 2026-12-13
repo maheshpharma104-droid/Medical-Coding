@@ -17,8 +17,8 @@ Goal: a private preview link with fictional demo accounts. About 10 minutes of c
    | `DATABASE_APP_PASSWORD` | any long random password (used for the restricted app role) |
    | `DEMO_PASSWORD` | password for the fictional demo accounts |
    | `SHOW_DEMO_ACCOUNTS` | `true` |
-4. **Delete or rename the `DATABASE_URL` variable Vercel added** (it uses the owner role, which bypasses the least-privilege design). The app derives its connection from the two variables above.
-5. Deploy. Open the URL, sign in with e.g. `student@lumenridge.demo.medcodeiq.test` and your `DEMO_PASSWORD`.
+4. Deploy. (The app ignores the owner-role `DATABASE_URL` that Vercel adds and connects as the restricted `medcodeiq_app` role derived from the variables above.)
+5. Open the deployment URL and sign in with e.g. `student@lumenridge.demo.medcodeiq.test` and your `DEMO_PASSWORD`.
 
 ## Before real users
 Remove `DEMO_PASSWORD` and `SHOW_DEMO_ACCOUNTS`, deactivate demo users, and set up backups (see `09-deployment.md`).

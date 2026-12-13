@@ -18,6 +18,7 @@ Phase 1 of 8 delivered: architecture, branding, database schema and application 
 6. [Security checklist](docs/07-security-checklist.md)
 7. [Test report](docs/08-test-report.md)
 8. [Deployment and local setup](docs/09-deployment.md)
+8a. [Live preview on Vercel + Neon](docs/11-preview-deployment.md)
 9. [Limitations and roadmap](docs/10-limitations-roadmap.md)
 
 ## Quick start
