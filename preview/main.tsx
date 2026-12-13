@@ -1,0 +1,152 @@
+/* Static, in-browser preview of the coding workspace. Same Workspace component and the same
+ * validation/scoring code as the app; data comes from the demo seed files and is kept in this
+ * browser's localStorage. In the real app the reference answers never reach the browser. */
+import { createRoot } from "react-dom/client";
+import { useEffect, useState } from "react";
+import { Workspace, type WorkspaceApi, type SavePayload } from "@/components/workspace/workspace";
+import { validateCoding, hasBlockingErrors } from "@/lib/coding/validate";
+import { scoreSubmission, type ScoreResult, type RefLine } from "@/lib/coding/score";
+import type { Alert, CodeInfo, CodeLine, CodeSystem } from "@/lib/coding/types";
+import type { WorkspaceCase } from "@/lib/services/workspace";
+import { ICD10CM_DEMO, ICD10CM_DEMO_RELEASE, SYNTHETIC_PROCEDURES, HCPCS_MODIFIERS, type DemoCode } from "../db/seed/demo-codes";
+import { DEMO_CASES, type DemoCase } from "../db/seed/demo-cases";
+import { PROJECT_TEMPLATES } from "../db/seed/catalogue";
+
+const STORE = "mcq-preview-v1";
+const CODER = "Casey Menon (demo)";
+
+// ---------------------------------------------------------------- reference data
+const releases = {
+  ICD10CM: { id: "icd", version: ICD10CM_DEMO_RELEASE.version, effective: ICD10CM_DEMO_RELEASE.effective, expires: ICD10CM_DEMO_RELEASE.expires, demo: true, licence: "public_domain", source: ICD10CM_DEMO_RELEASE.source },
+  SYNTH_CPT: { id: "syn", version: "Synthetic demo set v1", effective: "2026-01-01", expires: null, demo: true, licence: "synthetic_demo", source: "MedCodeIQ synthetic identifiers" },
+  HCPCS: { id: "hcpcs", version: "Anatomic modifiers demo subset", effective: "2025-01-01", expires: null, demo: true, licence: "public_domain", source: "CMS HCPCS Level II modifiers (RT, LT) entered manually" },
+};
+const table = new Map<string, CodeInfo & { synonyms: string[] }>();
+for (const [sys, list] of [["ICD10CM", ICD10CM_DEMO], ["SYNTH_CPT", SYNTHETIC_PROCEDURES], ["HCPCS", HCPCS_MODIFIERS]] as [CodeSystem, DemoCode[]][])
+  for (const x of list) table.set(`${sys}:${x.code}`, { system: sys, code: x.code, desc: x.desc, billable: x.billable, parent: x.parent ?? null, notes: (x.notes ?? []).map((n) => ({ type: n.type, text: n.text, refs: n.refs ?? [] })), attrs: x.attrs ?? {}, release: releases[sys], synonyms: x.synonyms ?? [] });
+const lookup = (s: CodeSystem, c: string) => table.get(`${s}:${c}`) ?? null;
+const strip = ({ synonyms: _s, ...c }: CodeInfo & { synonyms: string[] }): CodeInfo => c;
+
+function search(q: string, sys: "ICD10CM" | "SYNTH_CPT" | "all", onDate: string): CodeInfo[] {
+  const t = q.trim().toLowerCase();
+  const words = t.split(/\s+/).filter(Boolean);
+  const out = [...table.values()].filter((c) => c.system !== "HCPCS" && (sys === "all" || c.system === sys))
+    .filter((c) => onDate >= c.release.effective && (!c.release.expires || onDate < c.release.expires))
+    .filter((c) => c.code.toLowerCase().startsWith(t) || words.every((w) => c.desc.toLowerCase().includes(w)) || c.synonyms.some((s) => s.toLowerCase().includes(t)));
+  return out.sort((a, b) => Number(b.code.toLowerCase() === t) - Number(a.code.toLowerCase() === t) || Number(b.code.toLowerCase().startsWith(t)) - Number(a.code.toLowerCase().startsWith(t)) || Number(b.billable) - Number(a.billable) || a.code.length - b.code.length || a.code.localeCompare(b.code)).slice(0, 30).map(strip);
+}
+
+// ---------------------------------------------------------------- local state
+interface CaseState { status: string; lines: CodeLine[]; notes: string; attempt: number; validation: Alert[] | null; score: ScoreResult | null; history: { status: string; at: string; by: string | null }[]; queries: { id: string; type: string; question: string; status: string; at: string }[]; time: number }
+const assignedAt = "2026-12-13T09:00:00.000Z";
+function load(): Record<string, CaseState> { try { return JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { return {}; } }
+function persist(all: Record<string, CaseState>) { try { localStorage.setItem(STORE, JSON.stringify(all)); } catch { /* storage unavailable: state lasts for this page only */ } }
+let memory = load();
+const get = (code: string): CaseState => memory[code] ?? { status: "assigned", lines: [], notes: "", attempt: 0, validation: null, score: null, history: [{ status: "assigned", at: assignedAt, by: "Priya Nair (demo)" }], queries: [], time: 0 };
+const put = (code: string, s: CaseState) => { memory = { ...memory, [code]: s }; persist(memory); };
+const go = (s: CaseState, to: string): CaseState => ({ ...s, status: to, history: [...s.history, { status: to, at: new Date().toISOString(), by: CODER }] });
+const EDITABLE = ["assigned", "in_progress", "rework_required"];
+const projectOf = (k: DemoCase) => PROJECT_TEMPLATES.find((p) => p.code === k.projectCode)!;
+
+function toWorkspace(k: DemoCase): WorkspaceCase {
+  const s = get(k.code);
+  const codeInfo: Record<string, CodeInfo> = {};
+  for (const l of s.lines) { const i = lookup(l.system, l.code); if (i) codeInfo[`${l.system}:${l.code}`] = strip(i as CodeInfo & { synonyms: string[] }); }
+  return {
+    allocation: { id: k.code, status: s.status, priority: "normal", dueAt: null, timeSpentSec: s.time, aiMode: "learning", projectCode: k.projectCode, projectName: projectOf(k).name, assignedTo: "me", assigneeName: CODER },
+    case: { id: k.code, code: k.code, kind: k.kind, specialty: k.specialty, encounterType: k.encounterType, pos: k.pos, difficulty: k.difficulty, patientId: k.patientId, patient: k.patient, sex: k.sex, age: k.age, date: k.date, provider: k.provider, hasQueryOpportunity: k.query },
+    documents: k.docs.map((d, i) => ({ id: `${k.code}-${i}`, type: d.type, title: d.title, date: d.date, sections: d.sections })),
+    lines: s.lines, notes: s.notes, attempt: s.attempt, validation: s.validation, score: s.score, history: s.history, queries: s.queries,
+    readOnly: !EDITABLE.includes(s.status), isMine: true, codeInfo,
+  };
+}
+
+function apiFor(k: DemoCase): WorkspaceApi {
+  const ok = <T,>(data: T) => Promise.resolve({ ok: true as const, data });
+  const fail = (error: string) => Promise.resolve({ ok: false as const, error });
+  const save = (p: SavePayload) => {
+    let s = get(k.code);
+    if (!EDITABLE.includes(s.status)) return null;
+    if (s.status === "assigned") s = go(s, "in_progress");
+    s = { ...s, lines: p.lines, notes: p.notes, time: s.time + p.elapsedSec, attempt: Math.max(1, s.attempt) };
+    put(k.code, s); return s;
+  };
+  const check = (lines: CodeLine[]) => validateCoding({ lines, encounterDate: k.date, patientAge: k.age, lookup });
+  return {
+    worklistHref: "worklist.html",
+    search: (q, sys) => ok(search(q, sys, k.date)),
+    save: (p) => (save(p) ? ok({ savedAt: new Date().toISOString() }) : fail("This case cannot be edited in its current status.")),
+    validate: (p) => {
+      const s = save(p); if (!s) return fail("This case cannot be edited in its current status.");
+      const alerts = check(p.lines); put(k.code, { ...s, validation: alerts });
+      return ok({ alerts, codeInfo: toWorkspace(k).codeInfo });
+    },
+    submit: (p) => {
+      const s = save(p); if (!s) return fail("This case cannot be edited in its current status.");
+      const alerts = check(p.lines);
+      if (hasBlockingErrors(alerts)) { put(k.code, { ...s, validation: alerts }); return ok({ submitted: false, alerts, score: null }); }
+      const ref: RefLine[] = [k.answer, ...(k.alternatives ?? [])].flatMap((set, i) => set.map((a) => ({ answerSet: i + 1, system: a.system, code: a.code, primary: !!a.primary, modifiers: a.modifiers ?? [], rationale: a.rationale, evidence: a.evidence ?? null })));
+      const score = scoreSubmission(p.lines, ref);
+      put(k.code, { ...go(s, s.status === "rework_required" ? "resubmitted" : "submitted"), validation: alerts, score });
+      return ok({ submitted: true, alerts, score });
+    },
+    hold: (reason) => { const s = get(k.code); if (s.status !== "in_progress") return fail("Only a case in progress can be put on hold."); put(k.code, go(s, "on_hold")); void reason; return ok(null); },
+    resume: () => { const s = get(k.code); if (!["on_hold", "query_raised"].includes(s.status)) return fail("Only a held or queried case can be resumed."); put(k.code, { ...go(s, "in_progress"), queries: s.queries.map((q) => ({ ...q, status: "closed" })) }); return ok(null); },
+    query: (type, question) => { const s = get(k.code); if (s.status !== "in_progress") return fail("Save a draft before raising a query."); put(k.code, { ...go(s, "query_raised"), queries: [...s.queries, { id: String(Date.now()), type, question, status: "open", at: new Date().toISOString() }] }); return ok(null); },
+    reload: () => ok(toWorkspace(k)),
+  };
+}
+
+// ---------------------------------------------------------------- pages
+const TONE: Record<string, string> = { in_progress: "border-royal/40 text-royal", on_hold: "border-warning/40 text-warning-ink", query_raised: "border-warning/40 text-warning-ink", submitted: "border-teal/40 text-accent", resubmitted: "border-teal/40 text-accent" };
+const badge = (s: string, cls = "border-line text-muted") => <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-medium whitespace-nowrap ${TONE[s] ?? cls}`}>{s.replace(/_/g, " ")}</span>;
+
+function Worklist() {
+  const [, force] = useState(0);
+  const rows = DEMO_CASES.map((k) => ({ k, s: get(k.code) }));
+  const scores = rows.map((r) => r.s.score?.accuracyPct).filter((x): x is number => typeof x === "number");
+  const count = (st: string[]) => rows.filter((r) => st.includes(r.s.status)).length;
+  return (
+    <div className="max-w-7xl space-y-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">My Worklist</h1>
+          <p className="text-muted mt-0.5">Fictional cases assigned to {CODER}. Open a case to code it in the three-panel workspace.</p>
+        </div>
+        <button onClick={() => { memory = {}; persist(memory); force((x) => x + 1); }} className="h-8 px-3 rounded-md border border-line text-xs hover:bg-subtle">Reset preview data</button>
+      </div>
+      <section className="rounded-lg border border-line bg-panel grid grid-cols-2 md:grid-cols-5 divide-x divide-line">
+        {[["To do", count(["assigned", "in_progress", "rework_required"])], ["On hold / query", count(["on_hold", "query_raised"])], ["Submitted", count(["submitted", "resubmitted"])], ["Completed", 0], ["Avg preliminary score", scores.length ? `${(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)}%` : "—"]].map(([l, v]) => (
+          <div key={String(l)} className="px-4 py-3"><p className="text-[11px] uppercase tracking-wide text-muted">{l}</p><p className="text-xl font-semibold tabular mt-0.5">{v}</p></div>
+        ))}
+      </section>
+      <section className="rounded-lg border border-line bg-panel overflow-x-auto">
+        <table className="w-full text-[13px]">
+          <caption className="sr-only">Worklist</caption>
+          <thead><tr className="border-b border-line bg-subtle/60 text-left">{["Case ID", "Project", "Specialty", "Encounter", "Difficulty", "Time", "Status", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 h-9 font-medium text-xs text-muted whitespace-nowrap">{h}</th>)}</tr></thead>
+          <tbody>{rows.map(({ k, s }) => (
+            <tr key={k.code} className="border-b border-line last:border-0 hover:bg-subtle/50">
+              <td className="px-3 py-2 font-mono text-xs"><a className="text-accent hover:underline" href={`workspace.html#${k.code}`}>{k.code}</a></td>
+              <td className="px-3 text-xs">{projectOf(k).name}</td><td className="px-3 text-xs">{k.specialty}</td><td className="px-3 text-xs">{k.encounterType}</td>
+              <td className="px-3 text-xs">{k.difficulty}</td><td className="px-3 text-xs tabular">{Math.round(s.time / 60)} min</td>
+              <td className="px-3">{badge(s.status)}</td><td className="px-3 text-xs tabular">{s.score ? `${s.score.accuracyPct}%` : "—"}</td>
+              <td className="px-3"><a href={`workspace.html#${k.code}`} className="text-xs font-medium rounded border border-line px-2 py-1 hover:bg-subtle whitespace-nowrap">{EDITABLE.includes(s.status) ? "Code" : "View"}</a></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </section>
+      <p className="text-xs text-muted">Preview data is saved in this browser only. In the real app it is saved to the database, and team leads assign the cases.</p>
+    </div>
+  );
+}
+
+function WorkspacePage() {
+  const [code, setCode] = useState(() => decodeURIComponent(location.hash.slice(1)) || DEMO_CASES[0].code);
+  useEffect(() => { const f = () => setCode(decodeURIComponent(location.hash.slice(1)) || DEMO_CASES[0].code); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+  const k = DEMO_CASES.find((x) => x.code === code);
+  if (!k) return <p className="text-muted">Case {code} not found. <a className="underline" href="worklist.html">Back to worklist</a></p>;
+  return <Workspace key={k.code} initial={toWorkspace(k)} api={apiFor(k)} />;
+}
+
+const el = document.getElementById("pv-root");
+if (el) createRoot(el).render(el.dataset.page === "workspace" ? <WorkspacePage /> : <Worklist />);

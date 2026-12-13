@@ -4,6 +4,7 @@
 import { Client } from "pg";
 import { ROLES, PERMISSIONS, ROLE_PERMISSIONS } from "../src/lib/auth/rbac";
 import { hashPassword } from "../src/lib/auth/password";
+import { seedDemoCoding } from "../db/seed/demo-seed";
 import { PROJECT_TEMPLATES, COURSE_TRACKS, ERROR_CATEGORIES, PLANS, CODE_SYSTEMS, RELEASE_REGISTRY } from "../db/seed/catalogue";
 
 export async function seed(url: string, opts: { demoPassword?: string; quiet?: boolean } = {}) {
@@ -151,6 +152,8 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
          where i.kind <> 'platform' and not exists (select 1 from subscriptions s where s.institution_id = i.id)`,
       );
       log("demo:", users.length, "fictional users across", tenants.length, "tenants");
+      const dc = await seedDemoCoding(c, tenantIds);
+      log("coding demo:", dc.codes, "demo codes,", dc.cases, "fictional cases,", dc.allocations, "new allocations");
     } else {
       log("DEMO_PASSWORD not set: skipped demo users");
     }

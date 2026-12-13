@@ -1,11 +1,11 @@
-# Test report: Phase 1
+# Test report: Phase 1 + coding workspace
 
 Run date: 13 December 2026, in the build container (Node 22, PostgreSQL 16.15, Next.js 16.5.1 production build).
 Command: `MCQ_BASE_URL=http://localhost:3100 npx vitest run` with `next start` serving the test database.
 
 ## Result
 
-**82 tests, 82 passed, 0 failed** across 6 files (re-run after adding the hosted-preview build; first Phase 1 run was 77 of 77). Test database rebuilt from migrations + seed before the run.
+**120 tests, 120 passed, 0 failed** across 8 files, after adding the coding workspace (earlier runs: 77 of 77 for Phase 1, 82 of 82 after the hosted-preview build). Without a running server (no MCQ_BASE_URL) the unit and integration suites give 92 of 92. Test database rebuilt from migrations + seed before the run.
 
 | Suite | Type | Tests | Result |
 |---|---|---|---|
@@ -14,11 +14,13 @@ Command: `MCQ_BASE_URL=http://localhost:3100 npx vitest run` with `next start` s
 | tests/unit/catalogue.test.ts | Unit | 5 | Pass |
 | tests/integration/security.test.ts | Integration (real Postgres, runtime role) | 17 | Pass |
 | tests/integration/workflow-and-auth.test.ts | Integration (real Postgres) | 14 | Pass |
-| tests/http/smoke.test.ts | HTTP against production build | 24 | Pass |
+| tests/unit/coding-rules.test.ts | Unit (validation + scoring) | 21 | Pass |
+| tests/integration/workspace.test.ts | Integration (worklist, save, validate, submit, answer-key isolation) | 13 | Pass |
+| tests/http/smoke.test.ts | HTTP against production build (incl. workspace pages, no answer leak, cross-tenant 404) | 28 | Pass |
 
 Areas covered from the brief's list: authentication, user permissions, tenant isolation, case workflow transitions,
-API security, audit trail, licensing constraints. Not yet covered because the features do not exist yet: code search,
-coding validation, HCC mapping, E/M assessment, audit scoring, rework UI, subscriptions, payment webhooks,
+API security, audit trail, licensing constraints. Also covered now: demo code search, coding validation, preliminary scoring, submit/hold/resume workflow.
+Not yet covered because the features do not exist yet: HCC mapping, E/M assessment wizard, audit scoring, rework UI, subscriptions, payment webhooks,
 certificates, dashboard calculations beyond counts, performance, accessibility automation.
 
 ## Defects found and fixed during this run
@@ -37,3 +39,8 @@ certificates, dashboard calculations beyond counts, performance, accessibility a
 ## Unresolved defects
 
 None known. Open risks are listed in `10-limitations-roadmap.md`.
+
+
+## Interactive preview check
+
+The static preview (`scripts/build-preview.ts`) was opened in headless Chromium on 13 Dec 2026: worklist loaded, EM-0001 coded (search, add, validate, submit, 100% preliminary result), worklist updated; HCC-0001 with I10 + N18.32 showed the blocking I12 error. No page errors. Server actions of the real app are covered by service-level tests, not by browser tests.

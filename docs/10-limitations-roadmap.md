@@ -5,14 +5,25 @@ Architecture, original brand set, full database schema (64 tables, RLS), authent
 RBAC for 7 roles and 30 permissions, application shell (17 modules, collapsible sidebar, global search, project selector,
 notifications, breadcrumbs, light/dark themes, keyboard shortcuts), working pages for Overview, Projects (list, detail,
 create, activate/archive), Notifications, Administration (users, tenants, permission matrix, audit trail),
-Coding Guidelines (reference-data registry), Learning catalogue, Subscription & Settings. 82 passing tests.
+Coding Guidelines (reference-data registry), Learning catalogue, Subscription & Settings.
+
+## Built ahead of Phase 2: coding workspace
+My Worklist and a three-panel coding workspace (documentation with find/highlight; selected codes with primary,
+sequencing, modifiers, units, evidence; code search with notes). Save draft, validate (duplicates, billable, release
+dates, excludes1/use-additional/code-first notes, one primary, E/M rules, BMI, I10 with N18/I50, laterality,
+synthetic bundling), hold, provider query, submit with a preliminary accuracy result against the reference answer
+(answer keys stay on the server). 9 fictional cases (3 HCC, 3 E/M, 3 surgery) on a labelled ICD-10-CM demo subset of
+about 80 codes and synthetic procedure identifiers. Interactive static preview built by `scripts/build-preview.ts`.
+120 passing tests.
 
 ## Not built yet (clearly labelled in the app)
-Worklist, encoder, case library, AI assistant, assessments, certificates, quality audit UI, analytics, dictionary,
+Full code-set import, encoder, case library, AI assistant, assessments, certificates, quality audit UI, analytics, dictionary,
 internship screens, payments. Their tables and permissions exist; their screens show "Not yet available: Phase N".
 
 ## Limitations
-- No official code-set data is imported yet; the registry lists releases with 0 records and "pending" validation.
+- Only a hand-entered ICD-10-CM demo subset (~80 codes) is loaded. The full CMS import is Phase 3; www.cms.gov downloads were blocked (403) from the build container, so the import must run where that host is reachable.
+- Synthetic bundling pairs in the demo are not CMS NCCI edits.
+- In the static preview the reference answers are inside the page script (demo only); in the real app they are never sent to the browser.
 - No CPT content and no AMA licence. Procedure training will use synthetic identifiers until a licence is obtained.
 - Course tracks are registered but have no lessons yet.
 - Sign-up, invites, email verification and password reset are not built; accounts are seeded.
@@ -23,7 +34,6 @@ internship screens, payments. Their tables and permissions exist; their screens 
 - Not HIPAA-assessed; intended for fictional data only.
 
 ## Decisions needed from the product owner
-1. Source repository (GitHub) for the code.
 2. Hosting and Postgres provider (e.g. Vercel + Supabase).
 3. Keep built-in auth or adopt Supabase Auth in Phase 2.
 4. Email provider for verification/reset (e.g. Resend, SES).

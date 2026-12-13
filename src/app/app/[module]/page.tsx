@@ -4,7 +4,6 @@ import { NAV } from "@/lib/nav";
 import { Badge, NotYetAvailable, PageHeader } from "@/components/ui/page";
 
 const PLANNED_SCOPE: Record<string, string[]> = {
-  worklist: ["Columns: case ID, project, specialty, encounter type, assigned date, coder, priority, difficulty, due date, time spent, status, audit score", "Eleven workflow statuses with database-enforced transitions and status history (already in the schema)", "Assignment, reassignment, bulk allocation and workload balancing"],
   encoder: ["ICD-10-CM search by term or code, index, tabular hierarchy, notes, laterality and 7th characters", "ICD-10-PCS guided seven-axis code builder", "HCPCS Level II search and modifiers", "CPT via licensed-data connector only; synthetic SYN-P identifiers until licensed", "Every result shows source, release version and effective date"],
   internship: ["30, 60 and 90-day simulated pathways", "Onboarding → guidelines → training → assessment → production → audit → feedback → rework → final evaluation", "Attendance, daily logs, mentor feedback and completion report", "Labelled as a simulated educational internship, not employment or accredited experience"],
   cases: ["90 initial fictional records (30 HCC, 30 E/M, 30 Surgery)", "Synthetic generation framework with consistency checks", "Every record labelled: Fictional medical record — educational use only."],

@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from "pg";
+import { Pool, types, type PoolClient } from "pg";
 import { appDatabaseUrl } from "./url";
 
 /**
@@ -6,6 +6,9 @@ import { appDatabaseUrl } from "./url";
  * role `medcodeiq_app`, which is subject to row-level security. Every query
  * runs inside `withContext`, which sets the tenant/user for that transaction only.
  */
+
+// DATE columns are calendar dates: keep them as YYYY-MM-DD strings, never shift by time zone.
+types.setTypeParser(1082, (v: string) => v);
 
 declare global {
   // eslint-disable-next-line no-var

@@ -22,7 +22,7 @@ export interface NavModule {
 
 export const NAV: NavModule[] = [
   { key: "overview", label: "Overview Dashboard", href: "/app", icon: "LayoutDashboard", group: "Work", anyOf: ["dashboard.view"], phase: 1, status: "partial", summary: "Your work, learning and quality at a glance, calculated from database records.", shortcut: "g o" },
-  { key: "worklist", label: "My Worklist", href: "/app/worklist", icon: "ListChecks", group: "Work", anyOf: ["worklist.own", "worklist.view_team"], phase: 5, status: "planned", summary: "Production queue with assignment, status workflow and audit trail.", shortcut: "g w" },
+  { key: "worklist", label: "My Worklist", href: "/app/worklist", icon: "ListChecks", group: "Work", anyOf: ["worklist.own", "worklist.view_team"], phase: 5, status: "partial", summary: "Your assigned cases. Open one to code it in the three-panel workspace. Bulk allocation arrives in Phase 5.", shortcut: "g w" },
   { key: "encoder", label: "Coding Encoder", href: "/app/encoder", icon: "Binary", group: "Work", anyOf: ["encoder.use"], phase: 3, status: "planned", summary: "ICD-10-CM, ICD-10-PCS, HCPCS Level II search and validation; CPT via licensed-data connector only.", shortcut: "g e" },
   { key: "projects", label: "Projects", href: "/app/projects", icon: "FolderKanban", group: "Work", anyOf: ["projects.view"], phase: 1, status: "partial", summary: "Specialty projects with SOPs, targets and audit workflow.", shortcut: "g p" },
   { key: "internship", label: "Virtual Internship", href: "/app/internship", icon: "Briefcase", group: "Work", anyOf: ["internship.participate", "internship.manage"], phase: 5, status: "planned", summary: "Simulated 30/60/90-day educational internships. Not employment or accredited experience." },

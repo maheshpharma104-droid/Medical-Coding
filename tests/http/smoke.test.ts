@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Pool } from "pg";
 import { login } from "@/lib/auth/service";
-import { appPool, DEMO_PW } from "../helpers";
+import { appPool, ownerPool, DEMO_PW } from "../helpers";
 
 const BASE = process.env.MCQ_BASE_URL!;
 let app: Pool;
@@ -12,7 +12,7 @@ const get = (path: string, who?: string) => fetch(BASE + path, { redirect: "manu
 
 beforeAll(async () => {
   app = appPool();
-  for (const [k, email] of Object.entries({ student: "student@lumenridge.demo.medcodeiq.test", admin: "admin@lumenridge.demo.medcodeiq.test", superadmin: "superadmin@demo.medcodeiq.test", harbour: "student@harbourline.demo.medcodeiq.test" })) {
+  for (const [k, email] of Object.entries({ coder: "coder@lumenridge.demo.medcodeiq.test", student: "student@lumenridge.demo.medcodeiq.test", admin: "admin@lumenridge.demo.medcodeiq.test", superadmin: "superadmin@demo.medcodeiq.test", harbour: "student@harbourline.demo.medcodeiq.test" })) {
     const r = await login({ email, password: DEMO_PW }, { ip: "192.0.2.1", userAgent: "http-smoke" }, app);
     if (!r.ok) throw new Error(`login ${k} failed: ${r.error}`);
     cookies[k] = r.token;
@@ -93,5 +93,36 @@ describe("server-side authorization", () => {
   it("search finds projects from the database", async () => {
     const r = await (await get("/api/v1/search?q=risk", "harbour")).json();
     expect(r.results.some((x: { title: string }) => x.title.includes("PRJ-HCC-01"))).toBe(true);
+  });
+});
+
+describe("coding workspace pages", () => {
+  const allocFor = async (email: string, caseCode: string) => {
+    const o = ownerPool();
+    const r = await o.query(`select a.id from case_allocations a join medical_cases m on m.id = a.case_id join users u on u.id = a.assigned_to where u.email = $1 and m.case_code = $2`, [email, caseCode]);
+    await o.end();
+    return r.rows[0]?.id as string;
+  };
+  it("coder's worklist lists the assigned fictional cases", async () => {
+    const html = await (await get("/app/worklist", "coder")).text();
+    for (const c of ["HCC-0001", "EM-0003", "SRG-0002"]) expect(html).toContain(c);
+  });
+  it("workspace renders the three panels with the fictional-record label", async () => {
+    const id = await allocFor("coder@lumenridge.demo.medcodeiq.test", "EM-0002");
+    const r = await get(`/app/worklist/${id}`, "coder");
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain("Fictional medical record — educational use only.");
+    expect(html).toContain("Selected codes");
+    expect(html).toContain("Code search");
+    expect(html).not.toContain("SYN-EM-OFN3"); // answer key never sent to the browser before submission
+  });
+  it("another user's case id returns 404", async () => {
+    const id = await allocFor("coder@lumenridge.demo.medcodeiq.test", "HCC-0002");
+    expect((await get(`/app/worklist/${id}`, "harbour")).status).toBe(404);
+  });
+  it("project page lists its fictional cases", async () => {
+    const html = await (await get("/app/projects/PRJ-SURG-01", "coder")).text();
+    expect(html).toContain("SRG-0001"); expect(html).toContain("Open");
   });
 });
