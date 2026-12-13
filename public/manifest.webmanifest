@@ -1,0 +1,14 @@
+{
+  "name": "MedCodeIQ",
+  "short_name": "MedCodeIQ",
+  "description": "Learn. Code. Audit. Excel.",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#F5F7FA",
+  "theme_color": "#10243E",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/medcodeiq-app-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

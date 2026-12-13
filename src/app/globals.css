@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand tokens. Surface tokens switch with the theme; brand tokens do not. */
+@theme {
+  --font-sans: "Inter Variable", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-navy: #10243E;
+  --color-navy-800: #172f4f;
+  --color-navy-900: #0b1626;
+  --color-teal: #00A896;
+  --color-teal-strong: #007a6d;   /* AA on white for text */
+  --color-teal-bright: #14C7B2;   /* for dark surfaces */
+  --color-royal: #2563EB;
+  --color-royal-bright: #6B9BFF;
+  --color-canvas: #F5F7FA;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+
+  --color-bg: var(--surface-bg);
+  --color-panel: var(--surface-panel);
+  --color-subtle: var(--surface-subtle);
+  --color-line: var(--surface-line);
+  --color-ink: var(--text-ink);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--text-accent);
+  --color-success-ink: var(--ink-success);
+  --color-warning-ink: var(--ink-warning);
+  --color-error-ink: var(--ink-error);
+}
+
+:root {
+  --surface-bg: #F5F7FA;
+  --surface-panel: #FFFFFF;
+  --surface-subtle: #EEF2F6;
+  --surface-line: #DCE3EB;
+  --text-ink: #10243E;
+  --text-muted: #52637A;
+  --text-accent: #007a6d;
+  --ink-success: #15803D;
+  --ink-warning: #B45309;
+  --ink-error: #DC2626;
+  color-scheme: light;
+}
+.dark {
+  --surface-bg: #0B1626;
+  --surface-panel: #10213A;
+  --surface-subtle: #16294A;
+  --surface-line: #24395C;
+  --text-ink: #E8EEF6;
+  --text-muted: #9AACC4;
+  --text-accent: #14C7B2;
+  --ink-success: #4ADE80;
+  --ink-warning: #FBBF24;
+  --ink-error: #F87171;
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--surface-bg);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--color-royal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.tabular { font-variant-numeric: tabular-nums; }
