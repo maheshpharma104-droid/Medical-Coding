@@ -4,7 +4,7 @@ All endpoints need a signed-in session cookie unless noted, check permissions on
 
 | Method | Path | Permission | Returns |
 |---|---|---|---|
-| GET | `/api/health` | none | `{ ok, db }` service health |
+| GET | `/api/health` | none | `{ status, db, codeSystems }` service health (503 if the database is unreachable) |
 | GET | `/api/v1/me` | signed in | user, roles and server-computed permissions |
 | GET | `/api/v1/projects` | `projects.view` | projects visible to the user's institution |
 | GET | `/api/v1/search?q=` | `dashboard.view` | modules, projects and codes matching `q` (2–80 chars), filtered by role |
