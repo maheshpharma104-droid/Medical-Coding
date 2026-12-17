@@ -77,7 +77,7 @@ export default async function Overview() {
           <Stat label="Rework" value={by(data.mine, "rework_required")} />
           <Stat label="Completed" value={by(data.mine, "completed") + by(data.mine, "approved")} />
         </div>
-        {myTotal === 0 && <div className="border-t border-line"><EmptyState title="No cases are assigned to you yet." body="Fictional practice charts are assigned by a team lead. Bulk allocation tools arrive in Phase 5." /></div>}
+        {myTotal === 0 && <div className="border-t border-line"><EmptyState title="No cases are assigned to you yet." body="Fictional practice charts are assigned by a team lead. Bulk allocation tools arrive in Phase 4." /></div>}
       </Panel>
 
       {team && (
@@ -121,7 +121,7 @@ export default async function Overview() {
         </table>
         </div>
       </details>
-      <p className="text-xs text-muted">Unread notifications: <span className="tabular">{data.unread}</span>. MedCodeIQ has not had a formal HIPAA compliance assessment and stores fictional data only.</p>
+      <p className="text-xs text-muted">Unread notifications: <span className="tabular">{data.unread}</span>. This platform has not had a formal HIPAA compliance assessment and stores fictional data only.</p>
     </div>
   );
 }

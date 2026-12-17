@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireAnyPermission, dbContext, hasPermission } from "@/lib/auth/session";
 import { withContext } from "@/lib/db/pool";
 import { Badge, PageHeader, Panel } from "@/components/ui/page";
 import { roleLabel } from "@/lib/roles";
 
-export const metadata: Metadata = { title: "Subscription & Settings" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function Settings() {
   const s = await requireAnyPermission(["dashboard.view"]);
@@ -15,7 +16,7 @@ export default async function Settings() {
   }));
   return (
     <div className="max-w-5xl space-y-4">
-      <PageHeader title="Subscription & Settings" />
+      <PageHeader title="Settings" actions={hasPermission(s, "branding.manage") ? <Link href="/app/settings/branding" className="h-9 px-4 inline-flex items-center rounded-lg bg-iris text-white text-sm font-medium shadow-card hover:bg-iris-600">Branding</Link> : null} />
       <div className="grid md:grid-cols-2 gap-4">
         <Panel title="Profile">
           <dl className="p-4 grid grid-cols-[120px_1fr] gap-y-2">
@@ -35,7 +36,7 @@ export default async function Settings() {
               <dt className="text-muted">Payments</dt><dd className="tabular">{payments} recorded</dd>
             </dl>
           ) : <p className="p-4 text-muted">No subscription on record.</p>}
-          <p className="px-4 pb-4 text-xs text-muted">Checkout, invoices, coupons and renewals use Razorpay in test mode from Phase 8. No payment is taken today.{hasPermission(s, "subscription.manage") ? " Seat management arrives in Phase 8." : ""}</p>
+          <p className="px-4 pb-4 text-xs text-muted">Checkout, invoices, coupons and renewals use Razorpay in test mode from Phase 6. No payment is taken today.{hasPermission(s, "subscription.manage") ? " Seat management arrives in Phase 6." : ""}</p>
         </Panel>
       </div>
       <Panel title="Plans (configuration)">

@@ -34,7 +34,7 @@ export const CODE_SYSTEMS = [
   { key: "NCCI_PTP", name: "NCCI Procedure-to-Procedure edits", steward: "CMS", licenceModel: "public_domain", notes: "Quarterly; practitioner and outpatient hospital tables. Edit pairs reference CPT codes, so loading them requires CPT licensing review." },
   { key: "NCCI_MUE", name: "NCCI Medically Unlikely Edits", steward: "CMS", licenceModel: "public_domain", notes: "Quarterly unit-of-service limits." },
   { key: "CPT", name: "CPT (Current Procedural Terminology)", steward: "American Medical Association", licenceModel: "licence_required", notes: "Not stored until an AMA licence is recorded. Database constraint blocks unlicensed CPT releases." },
-  { key: "SYNTH_CPT", name: "Synthetic procedure identifiers (demo)", steward: "MedCodeIQ", licenceModel: "synthetic", notes: "Clearly labelled placeholder identifiers (format SYN-Pxxxx) used for training until licensed CPT data is available. Not real CPT codes." },
+  { key: "SYNTH_CPT", name: "Synthetic procedure identifiers (demo)", steward: "Platform (synthetic)", licenceModel: "synthetic", notes: "Clearly labelled placeholder identifiers (format SYN-Pxxxx) used for training until licensed CPT data is available. Not real CPT codes." },
 ] as const;
 
 export interface ReleaseRow {
@@ -51,7 +51,7 @@ export const RELEASE_REGISTRY: ReleaseRow[] = [
   { system: "ICD10CM", version: "FY2026", source: "CMS / CDC NCHS ICD-10-CM files", url: "https://www.cms.gov/medicare/coding-billing/icd-10-codes", effective: "2025-10-01", expires: "2026-10-01", validation: "pending", licence: "public_domain", demoSubset: false, notes: "Registered, not yet imported (Phase 3). Needed for encounters dated before 1 Oct 2026." },
   { system: "ICD10PCS", version: "FY2027", source: "CMS ICD-10-PCS files", url: "https://www.cms.gov/medicare/coding-billing/icd-10-codes", effective: "2026-10-01", expires: "2027-04-01", validation: "pending", licence: "public_domain", demoSubset: false, notes: "Registered, not yet imported (Phase 3)." },
   { system: "CMS_HCC", version: "V28 (2024 CMS-HCC model), PY2026", source: "CMS Risk Adjustment model software and mappings", url: "https://www.cms.gov/files/document/cy-2026-risk-adjustment-implementation-memo-g.pdf", effective: "2026-01-01", expires: "2027-01-01", validation: "pending", licence: "public_domain", demoSubset: false, notes: "CY2026 MA (non-PACE) uses the 2024 CMS-HCC model at 100%. Mappings and coefficients not yet imported (Phase 4)." },
-  { system: "SYNTH_CPT", version: "Synthetic demo set v1", source: "MedCodeIQ synthetic identifiers", url: null, effective: "2026-01-01", validation: "validated", licence: "synthetic_demo", demoSubset: true, notes: "Placeholder identifiers only. Not CPT codes and not usable for billing." },
+  { system: "SYNTH_CPT", version: "Synthetic demo set v1", source: "Platform synthetic identifiers", url: null, effective: "2026-01-01", validation: "validated", licence: "synthetic_demo", demoSubset: true, notes: "Placeholder identifiers only. Not CPT codes and not usable for billing." },
 ];
 
 export const COURSE_TRACKS = [
@@ -97,7 +97,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
     description: "Retrospective review of fictional outpatient encounters to identify supported chronic conditions and simulate CMS-HCC risk scores.",
     scope: "Abstract every ICD-10-CM diagnosis supported by MEAT evidence in face-to-face encounters; flag unsupported and missed conditions; raise compliant queries for conflicting documentation. Risk scores are educational simulations.",
     documents: [
-      { type: "sop", title: "SOP: HCC chart review", body: "1. Confirm the encounter is face-to-face with an acceptable provider type and has a signature.\n2. Read the full note before coding.\n3. For each condition, record evidence for at least one MEAT element (Monitor, Evaluate, Assess/Address, Treat).\n4. Code to the highest supported specificity using the ICD-10-CM release in effect on the date of service.\n5. Do not code conditions documented only in the problem list or history without current-encounter support.\n6. Raise a provider query rather than assume when documentation conflicts.\n7. Risk scores shown in MedCodeIQ are educational simulations." },
+      { type: "sop", title: "SOP: HCC chart review", body: "1. Confirm the encounter is face-to-face with an acceptable provider type and has a signature.\n2. Read the full note before coding.\n3. For each condition, record evidence for at least one MEAT element (Monitor, Evaluate, Assess/Address, Treat).\n4. Code to the highest supported specificity using the ICD-10-CM release in effect on the date of service.\n5. Do not code conditions documented only in the problem list or history without current-encounter support.\n6. Raise a provider query rather than assume when documentation conflicts.\n7. Risk scores shown on this platform are educational simulations." },
       { type: "guideline", title: "Project rules: model year", body: "Use the CMS-HCC model configured on the project (default: 2024 CMS-HCC model, V28, for payment year 2026). Apply hierarchies before summing coefficients and include demographic and interaction terms for the selected segment." },
     ],
   },

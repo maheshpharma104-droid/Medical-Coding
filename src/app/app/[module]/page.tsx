@@ -12,6 +12,8 @@ const PLANNED_SCOPE: Record<string, string[]> = {
   certificates: ["Issued only when configured criteria are met", "Public verification by code (MCQ-XXXXXXXXXX)"],
   audit: ["Side-by-side comparison with reference answers and alternative valid answers", "12 error categories with configurable severity per project", "Code-level and case-level accuracy, disputes, root cause and CAPA"],
   analytics: ["Productivity, accuracy, turnaround and error heatmaps from database records", "Individual, team, project and specialty views"],
+  queries: ["Query ID, chart and encounter reference, category, documentation issue and supporting evidence", "Assigned simulated provider with due date and fictional responses", "Open, pending, responded, resolved and closed states with full history"],
+  billing: ["Patient registration, insurance and eligibility verification, prior authorisation", "Charge entry, claim creation and validation, simulated submission and adjudication", "Payment posting, rejections, denials, A/R ageing, correction and resubmission", "Fictional payers, policies, member IDs and claim amounts; no real claims are transmitted"],
   dictionary: ["Prefixes, suffixes, roots, abbreviations and clinical terms", "Links to lessons and practice cases"],
 };
 

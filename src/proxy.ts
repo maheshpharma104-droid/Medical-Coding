@@ -8,7 +8,11 @@ import { NAV } from "@/lib/nav";
  * real 307 before any HTML streams. Every page, action and API handler still re-checks
  * permissions itself; this proxy is an additional layer, not the only one.
  */
-const BY_LENGTH = [...NAV].sort((a, b) => b.href.length - a.href.length);
+/** Sub-pages that need more than their parent module's permission. */
+const SUB_GUARDS: { href: string; anyOf: Parameters<typeof canAny>[1] }[] = [
+  { href: "/app/settings/branding", anyOf: ["branding.manage"] },
+];
+const BY_LENGTH = [...SUB_GUARDS, ...NAV].sort((a, b) => b.href.length - a.href.length);
 
 export async function proxy(req: NextRequest) {
   const token = req.cookies.get("mcq_session")?.value;

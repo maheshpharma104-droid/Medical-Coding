@@ -122,3 +122,26 @@ describe("integrity constraints", () => {
     await expect(withContext(superAdmin, (c) => c.query(`delete from audit_trail`), app)).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("branding settings isolation", () => {
+  const input = (name: string) => ({ appName: name, companyName: null, tagline: null, logoDataUrl: null, primaryColor: "#14365C", primaryHover: "#0E2845",
+    accentColor: "#0B7A70", highlightColor: "#F4A259", loginHeadline: null, loginSubtext: null, certificateSignatory: null, certificateTitle: null, reportFooter: null, emailFooter: null });
+  it("anyone can read the platform default; an institution admin cannot change it", async () => {
+    const { readBranding, saveBranding } = await import("@/lib/branding/service");
+    const r = await withContext({ userId: null, institutionId: null }, (c) => readBranding(c, null), app);
+    expect(r.platform.appName).toBe("Medical Coding Platform");
+    await expect(withContext(lumenAdmin, (c) => saveBranding(c, lumenAdmin, "platform", input("Hijacked")), app)).rejects.toThrow();
+    const after = await withContext({ userId: null, institutionId: null }, (c) => readBranding(c, null), app);
+    expect(after.platform.appName).toBe("Medical Coding Platform");
+  });
+  it("an institution override is visible only to that institution", async () => {
+    const { readBranding, saveBranding, resetInstitutionBranding } = await import("@/lib/branding/service");
+    await withContext(lumenAdmin, (c) => saveBranding(c, lumenAdmin, "institution", input("Lumenridge Academy")), app);
+    const mine = await withContext(lumenAdmin, (c) => readBranding(c, lumenInst), app);
+    expect(mine.effective.appName).toBe("Lumenridge Academy");
+    const other = await withContext(harbourStudent, (c) => readBranding(c, lumenInst), app);
+    expect(other.effective.appName).toBe("Medical Coding Platform");
+    await withContext(lumenAdmin, (c) => resetInstitutionBranding(c, lumenAdmin), app);
+    expect((await withContext(lumenAdmin, (c) => readBranding(c, lumenInst), app)).override).toBeNull();
+  });
+});

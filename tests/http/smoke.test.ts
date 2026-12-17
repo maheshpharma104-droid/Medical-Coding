@@ -34,6 +34,12 @@ describe("unauthenticated access", () => {
     expect(html).toContain("hero-demo");
     expect(html).toContain("CPT® is a registered trademark");
   });
+  it("sign-in page uses the configurable brand-neutral name", async () => {
+    const html = await (await get("/login")).text();
+    expect(html).toContain("Medical Coding Platform");
+    expect(html).toContain("brand-vars");
+    expect(html).not.toContain("MedCodeIQ");
+  });
   it("API returns 401", async () => { expect((await get("/api/v1/me")).status).toBe(401); });
   it("login page renders with security headers", async () => {
     const r = await get("/login");
@@ -75,6 +81,13 @@ describe("server-side authorization", () => {
   });
   it("student is redirected away from Quality Audit", async () => {
     expect((await get("/app/audit", "student")).headers.get("location")).toContain("/app/forbidden");
+  });
+  it("branding settings: admin allowed, student refused", async () => {
+    const a = await get("/app/settings/branding", "admin");
+    expect(a.status).toBe(200);
+    expect(await a.text()).toContain("Save branding");
+    const st = await get("/app/settings/branding", "student");
+    expect(st.status === 307 || st.status === 403 || st.status === 404 || (st.status === 200 && !(await st.text()).includes("Save branding"))).toBe(true);
   });
   it("institution admin can open Administration and sees only own tenant", async () => {
     const html = await (await get("/app/admin", "admin")).text();

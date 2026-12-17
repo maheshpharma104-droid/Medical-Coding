@@ -41,7 +41,7 @@ export function HeroDemo() {
     <div className="relative rounded-2xl border border-line bg-panel shadow-pop overflow-hidden">
       <div className="flex items-center gap-1.5 px-4 h-9 border-b border-line bg-subtle/60">
         <span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="ml-3 text-[11px] text-muted">MedCodeIQ · Code lookup</span>
+        <span className="ml-3 text-[11px] text-muted">Code lookup</span>
         <span className="ml-auto text-[10px] rounded-full bg-warning/10 text-warning-ink px-2 py-px">Live demo · demo code subset</span>
       </div>
       <label className="flex items-center gap-3 px-4 h-14 border-b border-line cursor-text">

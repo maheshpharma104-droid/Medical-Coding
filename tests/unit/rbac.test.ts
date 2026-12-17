@@ -22,6 +22,21 @@ describe("RBAC catalogue", () => {
   it("only super admin has platform.admin", () => {
     expect((Object.keys(ROLES) as RoleKey[]).filter((r) => can([r], "platform.admin"))).toEqual(["super_admin"]);
   });
+  it("has the 10 roles from the specification", () => {
+    expect(Object.keys(ROLES).sort()).toEqual(["billing_specialist", "institution_admin", "intern", "professional_coder", "quality_auditor",
+      "simulated_provider", "student", "super_admin", "team_lead", "trainer"]);
+  });
+  it("simulated providers can only answer queries; billing specialists cannot code charts", () => {
+    expect([...permissionsFor(["simulated_provider"])].sort()).toEqual(["dashboard.view", "queries.respond"]);
+    for (const p of ["worklist.own", "answers.view", "cases.view_beginner"] as const) expect(can(["simulated_provider"], p), p).toBe(false);
+    expect(can(["billing_specialist"], "billing.work")).toBe(true);
+    expect(can(["billing_specialist"], "worklist.own")).toBe(false);
+    expect(can(["intern"], "worklist.own") && can(["intern"], "internship.participate")).toBe(true);
+    expect(can(["intern"], "answers.view")).toBe(false);
+  });
+  it("only super admins and institution admins can change branding", () => {
+    expect((Object.keys(ROLES) as RoleKey[]).filter((r) => can([r], "branding.manage")).sort()).toEqual(["institution_admin", "super_admin"]);
+  });
   it("unknown roles grant nothing and multiple roles union", () => {
     expect(permissionsFor(["hacker", "admin"]).size).toBe(0);
     const u = permissionsFor(["student", "quality_auditor"]);
@@ -30,10 +45,10 @@ describe("RBAC catalogue", () => {
 });
 
 describe("navigation", () => {
-  it("has the 17 required modules with valid permissions", () => {
-    expect(NAV).toHaveLength(17);
+  it("has the 19 modules with valid permissions and unique links", () => {
+    expect(NAV).toHaveLength(19);
     for (const m of NAV) for (const p of m.anyOf) expect(PERMISSIONS).toHaveProperty(p);
-    expect(new Set(NAV.map((m) => m.href)).size).toBe(17);
+    expect(new Set(NAV.map((m) => m.href)).size).toBe(19);
   });
   it("every role can reach the overview dashboard", () => {
     for (const r of Object.keys(ROLES)) expect(can([r], "dashboard.view"), r).toBe(true);

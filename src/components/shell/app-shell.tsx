@@ -8,9 +8,11 @@ import { CommandPalette } from "./command-palette";
 import { logoutAction } from "@/app/login/actions";
 import { selectProjectAction } from "@/app/app/shell-actions";
 import { roleLabel } from "@/lib/roles";
+import { BrandMark } from "@/components/brand/brand-mark";
 
 export interface ShellModule { key: string; label: string; href: string; icon: string; group: string; status: string; phase: number; shortcut?: string }
 export interface ShellProps {
+  brand: { name: string; logo: string | null };
   modules: ShellModule[];
   todo?: number;
   user: { name: string; email: string; roles: string[]; institution: string; isDemo: boolean };
@@ -21,7 +23,7 @@ export interface ShellProps {
 }
 
 
-export function AppShell({ modules, todo = 0, user, unread, projects, selectedProject, children }: ShellProps) {
+export function AppShell({ brand, modules, todo = 0, user, unread, projects, selectedProject, children }: ShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -71,7 +73,7 @@ export function AppShell({ modules, todo = 0, user, unread, projects, selectedPr
   }, [modules, router, toggleSidebar]);
 
   const active = [...modules].sort((a, b) => b.href.length - a.href.length).find((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
-  const crumbs = buildCrumbs(pathname, active);
+  const crumbs = buildCrumbs(pathname, active, brand.name);
 
   const primary = modules.filter((m) => m.status !== "planned" && m.group !== "Account");
   const account = modules.filter((m) => m.status !== "planned" && m.group === "Account");
@@ -83,11 +85,9 @@ export function AppShell({ modules, todo = 0, user, unread, projects, selectedPr
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded focus:bg-panel focus:px-3 focus:py-2">Skip to content</a>
       <aside className={`${collapsed ? "w-[60px]" : "w-[232px]"} shrink-0 flex flex-col bg-side border-r border-line transition-[width] duration-150`} aria-label="Primary">
         <div className="h-14 flex items-center px-3.5">
-          <Link href="/app" className="flex items-center gap-2.5 min-w-0" aria-label="MedCodeIQ home">
-            <span className="h-8 w-8 shrink-0 rounded-lg bg-iris grid place-items-center shadow-card" aria-hidden>
-              <svg viewBox="0 0 64 64" className="h-5 w-5"><path d="M27 12H19a7 7 0 0 0-7 7v26a7 7 0 0 0 7 7h12M37 12h8a7 7 0 0 1 7 7v17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/><path d="M29 22h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#C7D2FE"/><path d="M43 43l10 10" stroke="#C7D2FE" strokeWidth="6.5" strokeLinecap="round"/></svg>
-            </span>
-            {!collapsed && <span className="font-semibold tracking-tight text-[15px]">MedCode<span className="text-accent">IQ</span></span>}
+          <Link href="/app" className="flex items-center gap-2.5 min-w-0" aria-label={`${brand.name} home`}>
+            <BrandMark logo={brand.logo} size={32} />
+            {!collapsed && <span className="font-semibold tracking-tight text-[14px] leading-tight line-clamp-2">{brand.name}</span>}
           </Link>
         </div>
         <div className="px-2.5 pb-2">
@@ -176,7 +176,7 @@ function NavItem({ m, active, collapsed, badge }: { m: ShellModule; active: bool
   return (
     <li>
       <Link href={m.href} title={collapsed ? m.label : undefined} aria-current={active ? "page" : undefined}
-        className={`mx-2 flex items-center gap-2.5 rounded-md px-2 h-8 text-[13.5px] ${active ? "bg-panel text-ink font-medium shadow-card ring-1 ring-line" : "text-muted hover:text-ink hover:bg-subtle"}`}>
+        className={`relative mx-2 flex items-center gap-2.5 rounded-md px-2 h-8 text-[13.5px] ${active ? "bg-panel text-ink font-medium shadow-card ring-1 ring-line before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-highlight" : "text-muted hover:text-ink hover:bg-subtle"}`}>
         {Icon && <Icon size={16} strokeWidth={active ? 2.2 : 1.8} className={active ? "text-iris dark:text-teal-bright" : ""} aria-hidden />}
         {!collapsed && <span className="truncate flex-1">{m.label}</span>}
         {!collapsed && m.status === "planned" && <span className="text-[10px] tabular text-muted">P{m.phase}</span>}
@@ -202,8 +202,8 @@ function ShortcutHelp({ modules, onClose }: { modules: ShellModule[]; onClose: (
   );
 }
 
-function buildCrumbs(pathname: string, active?: ShellModule) {
-  const crumbs = [{ label: "MedCodeIQ", href: "/app" }];
+function buildCrumbs(pathname: string, active: ShellModule | undefined, appName: string) {
+  const crumbs = [{ label: appName, href: "/app" }];
   if (active && active.href !== "/app") crumbs.push({ label: active.label, href: active.href });
   if (active && pathname !== active.href && pathname.startsWith(active.href + "/")) {
     const rest = decodeURIComponent(pathname.slice(active.href.length + 1)).split("/")[0];

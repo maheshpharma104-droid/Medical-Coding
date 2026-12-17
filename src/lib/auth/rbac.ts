@@ -6,11 +6,14 @@
  */
 
 export const ROLES = {
+  simulated_provider: { name: "Simulated Healthcare Provider", rank: 5, description: "Fictional provider account that answers coders' documentation queries in simulations." },
   student: { name: "Student", rank: 10, description: "Learning modules, beginner cases, assessments and assigned internship projects." },
-  professional_coder: { name: "Professional Coder", rank: 20, description: "Advanced cases, specialty projects, encoder, productivity reports and competency assessments." },
+  intern: { name: "Intern", rank: 15, description: "Simulated virtual internship: allocated project charts, attendance, timesheets and evaluations. Not employment." },
+  professional_coder: { name: "Medical Coder", rank: 20, description: "Advanced cases, specialty projects, encoder, productivity reports and competency assessments." },
+  billing_specialist: { name: "Billing Specialist", rank: 25, description: "Medical billing and revenue cycle simulation: claims, denials, corrections and A/R. No real claims are transmitted." },
   trainer: { name: "Trainer", rank: 30, description: "Creates lessons, assigns projects, reviews submissions, manages student batches." },
-  quality_auditor: { name: "Quality Auditor", rank: 40, description: "Reviews submissions, classifies errors, calculates accuracy, manages rework." },
-  team_lead: { name: "Team Lead", rank: 50, description: "Allocates cases, manages work queues, monitors productivity and turnaround time." },
+  quality_auditor: { name: "Quality Analyst", rank: 40, description: "Reviews submissions, classifies errors, calculates accuracy, manages rework." },
+  team_lead: { name: "Team Leader", rank: 50, description: "Allocates cases, manages work queues, monitors productivity and turnaround time." },
   institution_admin: { name: "Institution Administrator", rank: 60, description: "Manages students, trainers, batches, institutional subscription and reports." },
   super_admin: { name: "Super Administrator", rank: 100, description: "Manages all tenants, users, content, permissions, configuration and audit logs." },
 } as const;
@@ -48,6 +51,9 @@ export const PERMISSIONS = {
   "reference.manage": "Import and validate reference code sets",
   "platform.admin": "Manage all tenants, permissions, configuration and audit logs",
   "audit_log.view": "View the audit trail",
+  "queries.respond": "Respond to provider queries as a simulated provider",
+  "billing.work": "Work the medical billing and denial management simulation",
+  "branding.manage": "Change application branding (name, logo, colours, templates)",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -57,6 +63,9 @@ const STUDENT: Permission[] = [
   "worklist.own", "assessments.take", "internship.participate", "analytics.self", "certificates.view_own",
 ];
 const CODER: Permission[] = [...STUDENT, "cases.view_advanced"];
+const INTERN: Permission[] = [...CODER];
+const PROVIDER: Permission[] = ["dashboard.view", "queries.respond"];
+const BILLING: Permission[] = ["dashboard.view", "learning.view", "encoder.use", "projects.view", "billing.work", "analytics.self", "certificates.view_own"];
 const TRAINER: Permission[] = [
   ...CODER, "learning.author", "cases.author", "worklist.allocate", "worklist.view_team",
   "submissions.review", "answers.view", "assessments.author", "internship.manage", "analytics.team",
@@ -72,12 +81,16 @@ const INST_ADMIN: Permission[] = [
   "dashboard.view", "learning.view", "projects.view", "projects.manage", "worklist.view_team", "worklist.allocate",
   "analytics.self", "analytics.team", "analytics.institution", "internship.manage", "certificates.issue",
   "users.manage", "subscription.manage", "audit_log.view", "cases.view_beginner", "cases.view_advanced", "encoder.use",
+  "branding.manage",
 ];
 const SUPER: Permission[] = Object.keys(PERMISSIONS) as Permission[];
 
 export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
+  simulated_provider: PROVIDER,
   student: STUDENT,
+  intern: INTERN,
   professional_coder: CODER,
+  billing_specialist: BILLING,
   trainer: TRAINER,
   quality_auditor: AUDITOR,
   team_lead: LEAD,

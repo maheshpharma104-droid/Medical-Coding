@@ -21,7 +21,7 @@ const CODER = "Casey Menon (demo)";
 // ---------------------------------------------------------------- reference data
 const releases = {
   ICD10CM: { id: "icd", version: ICD10CM_DEMO_RELEASE.version, effective: ICD10CM_DEMO_RELEASE.effective, expires: ICD10CM_DEMO_RELEASE.expires, demo: true, licence: "public_domain", source: ICD10CM_DEMO_RELEASE.source },
-  SYNTH_CPT: { id: "syn", version: "Synthetic demo set v1", effective: "2026-01-01", expires: null, demo: true, licence: "synthetic_demo", source: "MedCodeIQ synthetic identifiers" },
+  SYNTH_CPT: { id: "syn", version: "Synthetic demo set v1", effective: "2026-01-01", expires: null, demo: true, licence: "synthetic_demo", source: "Platform synthetic identifiers" },
   HCPCS: { id: "hcpcs", version: "Anatomic modifiers demo subset", effective: "2025-01-01", expires: null, demo: true, licence: "public_domain", source: "CMS HCPCS Level II modifiers (RT, LT) entered manually" },
 };
 const table = new Map<string, CodeInfo & { synonyms: string[] }>();

@@ -81,7 +81,7 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
             ))}</tbody>
           </table>
         )}
-        <p className="px-4 py-2 border-t border-line text-xs text-muted">Cases are assigned through the worklist ({data.allocations} allocations in this project). Project assessments arrive in Phase 7 and performance reports in Phase 6.</p>
+        <p className="px-4 py-2 border-t border-line text-xs text-muted">Cases are assigned through the worklist ({data.allocations} allocations in this project). Specialty assessments arrive in Phase 2, quality audits in Phase 4 and reports in Phase 6.</p>
       </Panel>
     </div>
   );

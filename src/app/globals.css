@@ -3,20 +3,22 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens ("Graphite + Iris"): neutral graphite surfaces, one indigo accent.
- * Legacy token names (navy, teal, royal) are kept as aliases so every screen follows the palette. */
+/* Design tokens. Neutral light-grey surfaces; brand colours (navy primary, teal accent, light-orange highlight)
+ * are defaults here and are overridden at runtime from the branding settings (src/lib/branding).
+ * "iris" is the primary-action token; navy/teal/royal names are kept as aliases. */
 @theme {
   --font-sans: "Inter Variable", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --color-iris: #4F46E5;
-  --color-iris-600: #4338CA;
-  --color-iris-50: #EEF2FF;
-  --color-navy: #4F46E5;          /* primary action fill */
-  --color-navy-800: #4338CA;      /* primary hover */
-  --color-navy-900: #1E1B4B;      /* text on light accent fills (dark theme) */
-  --color-teal: #818CF8;          /* accent tint for borders, badges, dark-theme primary */
-  --color-teal-strong: #4338CA;
-  --color-teal-bright: #A5B4FC;
+  --color-iris: #14365C;
+  --color-iris-600: #0E2845;
+  --color-iris-50: #E8EDF3;
+  --color-highlight: #F4A259;
+  --color-navy: #14365C;          /* primary action fill */
+  --color-navy-800: #0E2845;      /* primary hover */
+  --color-navy-900: #0B1A2E;      /* text on light accent fills (dark theme) */
+  --color-teal: #0B7A70;          /* accent tint for borders, badges, dark-theme primary */
+  --color-teal-strong: #0B7A70;
+  --color-teal-bright: #5FD3C6;
   --color-royal: #0369A1;         /* secondary hue: in-progress, procedures */
   --color-royal-bright: #7DD3FC;
   --color-canvas: #F7F7F8;
@@ -53,7 +55,7 @@
   --surface-line: #E5E5EA;
   --text-ink: #18181B;
   --text-muted: #5E5F6B;
-  --text-accent: #4338CA;
+  --text-accent: #0B7A70;
   --ink-success: #15803D;
   --ink-warning: #B45309;
   --ink-error: #C81E1E;
@@ -67,7 +69,7 @@
   --surface-line: #2A2B32;
   --text-ink: #ECECF1;
   --text-muted: #A1A2AE;
-  --text-accent: #A5B4FC;
+  --text-accent: #5FD3C6;
   --ink-success: #4ADE80;
   --ink-warning: #FBBF24;
   --ink-error: #F87171;
@@ -82,12 +84,12 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-:focus-visible { outline: 2px solid var(--color-iris); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 4px; }
 body { font-size: var(--text-base); line-height: var(--text-base--line-height); }
 h1, h2, h3 { letter-spacing: -0.011em; }
 a, button, summary, input, select, textarea { transition: background-color .12s ease, color .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-iris) !important; box-shadow: 0 0 0 3px rgb(79 70 229 / 0.15); }
-::selection { background: rgb(79 70 229 / 0.18); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-iris) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 18%, transparent); }
+::selection { background: color-mix(in srgb, var(--color-teal) 20%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: var(--surface-line) transparent; }
 .font-mono { font-feature-settings: normal; letter-spacing: -0.01em; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }

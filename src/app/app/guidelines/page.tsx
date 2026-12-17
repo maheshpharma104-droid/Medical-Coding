@@ -16,7 +16,7 @@ export default async function Guidelines() {
   return (
     <div className="max-w-6xl space-y-4">
       <PageHeader title="Coding Guidelines and Reference Data" badge={<Badge tone="info">Foundation</Badge>}
-        description="Every coding reference in MedCodeIQ identifies its source, release version and effective date. Releases are unusable until validated. Official file import and guideline reader arrive in Phase 3." />
+        description="Every coding reference in this platform identifies its source, release version and effective date. Releases are unusable until validated. Official file import and guideline reader arrive in Phase 3." />
       <Panel title="Release registry">
         <div className="overflow-x-auto"><table className="w-full text-[13px]">
           <caption className="sr-only">Reference data releases</caption>
@@ -45,7 +45,7 @@ export default async function Guidelines() {
         </Panel>
         <Panel title="CPT licensing">
           <div className="p-4 space-y-2 leading-relaxed">
-            <p>CPT is copyrighted by the American Medical Association. MedCodeIQ stores no CPT codes or descriptors. A database constraint rejects any CPT release that is not recorded as licensed.</p>
+            <p>CPT is copyrighted by the American Medical Association. The platform stores no CPT codes or descriptors. A database constraint rejects any CPT release that is not recorded as licensed.</p>
             <p>Licensed connector status: <Badge tone="warning">{cpt?.status?.replace("_", " ") ?? "not configured"}</Badge></p>
             <p className="text-muted text-xs">Until a licence is in place, procedure training uses synthetic identifiers in the form SYN-P0000. These are not CPT codes and cannot be billed.</p>
           </div>

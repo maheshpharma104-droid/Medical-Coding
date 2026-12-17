@@ -3,6 +3,7 @@
  * Idempotent: safe to run repeatedly. Uses MIGRATION_DATABASE_URL (owner role). */
 import { Client } from "pg";
 import { ROLES, PERMISSIONS, ROLE_PERMISSIONS } from "../src/lib/auth/rbac";
+import { DEFAULT_BRANDING } from "../src/lib/branding/config";
 import { hashPassword } from "../src/lib/auth/password";
 import { seedDemoCoding } from "../db/seed/demo-seed";
 import { PROJECT_TEMPLATES, COURSE_TRACKS, ERROR_CATEGORIES, PLANS, CODE_SYSTEMS, RELEASE_REGISTRY } from "../db/seed/catalogue";
@@ -32,6 +33,11 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
     for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
       for (const p of perms) await c.query("insert into role_permissions values ($1,$2)", [role, p]);
     }
+    await c.query(
+      `insert into branding_settings(app_name, tagline, primary_color, primary_hover, accent_color, highlight_color, login_headline, login_subtext)
+       select $1,$2,$3,$4,$5,$6,$7,$8 where not exists (select 1 from branding_settings where institution_id is null)`,
+      [DEFAULT_BRANDING.appName, DEFAULT_BRANDING.tagline, DEFAULT_BRANDING.primaryColor, DEFAULT_BRANDING.primaryHover,
+        DEFAULT_BRANDING.accentColor, DEFAULT_BRANDING.highlightColor, DEFAULT_BRANDING.loginHeadline, DEFAULT_BRANDING.loginSubtext]);
     log("rbac:", Object.keys(ROLES).length, "roles,", Object.keys(PERMISSIONS).length, "permissions");
 
     for (const e of ERROR_CATEGORIES) {
@@ -99,7 +105,7 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
 
     // ---------------------------------------------------------- fictional demo tenants
     const tenants = [
-      { slug: "medcodeiq-platform", name: "MedCodeIQ Platform", kind: "platform" },
+      { slug: "medcodeiq-platform", name: "Medical Coding Platform", kind: "platform" },
       { slug: "lumenridge-demo", name: "Lumenridge Coding Institute (fictional demo tenant)", kind: "institution" },
       { slug: "harbourline-demo", name: "Harbourline Training Co. (fictional demo tenant)", kind: "corporate" },
     ];
@@ -124,6 +130,9 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
         { email: "trainer@lumenridge.demo.medcodeiq.test", name: "Sam Varghese (demo)", role: "trainer", tenant: "lumenridge-demo" },
         { email: "coder@lumenridge.demo.medcodeiq.test", name: "Casey Menon (demo)", role: "professional_coder", tenant: "lumenridge-demo" },
         { email: "student@lumenridge.demo.medcodeiq.test", name: "Alex Kumar (demo)", role: "student", tenant: "lumenridge-demo" },
+        { email: "intern@lumenridge.demo.medcodeiq.test", name: "Morgan Das (demo)", role: "intern", tenant: "lumenridge-demo" },
+        { email: "billing@lumenridge.demo.medcodeiq.test", name: "Robin Iyer (demo)", role: "billing_specialist", tenant: "lumenridge-demo" },
+        { email: "provider@lumenridge.demo.medcodeiq.test", name: "Dr. Kai Loren (fictional provider)", role: "simulated_provider", tenant: "lumenridge-demo" },
         { email: "student@harbourline.demo.medcodeiq.test", name: "Taylor Reid (demo)", role: "student", tenant: "harbourline-demo" },
       ];
       for (const u of users) {
@@ -140,7 +149,7 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
         await c.query(`insert into user_roles(user_id, role_key, institution_id) values ($1,$2,$3) on conflict do nothing`, [uid, u.role, inst]);
         await c.query(
           `insert into notifications(institution_id, user_id, kind, title, body, link)
-           select $1,$2,'system','Welcome to MedCodeIQ',
+           select $1,$2,'system','Welcome',
              'This is a development environment with fictional demo data. Modules marked "Planned" are not built yet.', '/app'
            where not exists (select 1 from notifications where user_id = $2 and kind = 'system')`,
           [inst, uid],

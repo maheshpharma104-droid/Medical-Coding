@@ -4,6 +4,8 @@ import { requireSession, dbContext } from "@/lib/auth/session";
 import { canAny } from "@/lib/auth/rbac";
 import { withContext } from "@/lib/db/pool";
 import { NAV } from "@/lib/nav";
+import { getBranding } from "@/lib/branding/service";
+import { brandingCss } from "@/lib/branding/config";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await requireSession();
@@ -18,10 +20,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   });
   const selected = (await cookies()).get("mcq_project")?.value ?? null;
   const modules = NAV.filter((m) => canAny(s.roles, m.anyOf)).map(({ key, label, href, icon, group, status, phase, shortcut }) => ({ key, label, href, icon, group, status, phase, shortcut }));
+  const brand = await getBranding(s.institutionId);
   return (
-    <AppShell modules={modules} todo={todo} unread={unread} projects={projects} selectedProject={projects.some((p) => p.id === selected) ? selected : null}
+    <>
+    <style dangerouslySetInnerHTML={{ __html: brandingCss(brand) }} />
+    <AppShell brand={{ name: brand.appName, logo: brand.logoDataUrl }} modules={modules} todo={todo} unread={unread} projects={projects} selectedProject={projects.some((p) => p.id === selected) ? selected : null}
       user={{ name: s.fullName, email: s.email, roles: s.roles, institution: institution.replace(/\s*\(fictional demo tenant\)/, ""), isDemo: s.isDemo }}>
       {children}
     </AppShell>
+    </>
   );
 }
