@@ -38,6 +38,11 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
        select $1,$2,$3,$4,$5,$6,$7,$8 where not exists (select 1 from branding_settings where institution_id is null)`,
       [DEFAULT_BRANDING.appName, DEFAULT_BRANDING.tagline, DEFAULT_BRANDING.primaryColor, DEFAULT_BRANDING.primaryHover,
         DEFAULT_BRANDING.accentColor, DEFAULT_BRANDING.highlightColor, DEFAULT_BRANDING.loginHeadline, DEFAULT_BRANDING.loginSubtext]);
+    // Move the platform default to the new look, unless an administrator has already customised it.
+    await c.query(
+      `update branding_settings set primary_color=$1, primary_hover=$2, accent_color=$3, highlight_color=$4, login_headline=$5, login_subtext=$6
+       where institution_id is null and primary_color in ('#14365C','#14365c')`,
+      [DEFAULT_BRANDING.primaryColor, DEFAULT_BRANDING.primaryHover, DEFAULT_BRANDING.accentColor, DEFAULT_BRANDING.highlightColor, DEFAULT_BRANDING.loginHeadline, DEFAULT_BRANDING.loginSubtext]);
     log("rbac:", Object.keys(ROLES).length, "roles,", Object.keys(PERMISSIONS).length, "permissions");
 
     for (const e of ERROR_CATEGORIES) {

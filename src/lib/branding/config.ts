@@ -8,18 +8,20 @@ export interface Branding {
   certificateSignatory: string | null; certificateTitle: string | null; reportFooter: string | null; emailFooter: string | null;
 }
 
-/** Temporary, brand-neutral defaults: navy, teal and a subtle light orange (spec section 2 and 24). */
+/** Default look ("Cobalt and coral"): cobalt blue for actions, mint for correct/progress, coral for highlights.
+ * Every value can be changed in Settings > Branding. */
 export const DEFAULT_BRANDING: Branding = {
   appName: "Medical Coding Platform", companyName: null, tagline: "Training, simulation and virtual internship for medical coders",
   logoDataUrl: null,
-  primaryColor: "#14365C", primaryHover: "#0E2845", accentColor: "#0B7A70", highlightColor: "#F4A259",
-  loginHeadline: "Medical coding education and simulated production, in one workspace.",
-  loginSubtext: "Learn the code sets, code fictional records in a professional three-panel workspace, and get audited against reference answers.",
+  primaryColor: "#2348C7", primaryHover: "#1B379E", accentColor: "#0B7A5A", highlightColor: "#FF7A59",
+  loginHeadline: "Learn it. Practise it. Intern with it.",
+  loginSubtext: "Visual lessons from anatomy to HCC, a real-style coding tool with hundreds of fictional charts, and a simulated internship with daily targets and audit feedback.",
   certificateSignatory: null, certificateTitle: null, reportFooter: null, emailFooter: null,
 };
 
 export const PALETTES: { key: string; label: string; colors: Pick<Branding, "primaryColor" | "primaryHover" | "accentColor" | "highlightColor"> }[] = [
-  { key: "navy_teal", label: "Navy, teal and light orange (default)", colors: { primaryColor: "#14365C", primaryHover: "#0E2845", accentColor: "#0B7A70", highlightColor: "#F4A259" } },
+  { key: "cobalt_coral", label: "Cobalt and coral (default)", colors: { primaryColor: "#2348C7", primaryHover: "#1B379E", accentColor: "#0B7A5A", highlightColor: "#FF7A59" } },
+  { key: "navy_teal", label: "Navy, teal and light orange", colors: { primaryColor: "#14365C", primaryHover: "#0E2845", accentColor: "#0B7A70", highlightColor: "#F4A259" } },
   { key: "graphite_iris", label: "Graphite and indigo", colors: { primaryColor: "#4F46E5", primaryHover: "#4338CA", accentColor: "#4338CA", highlightColor: "#F59E0B" } },
   { key: "forest", label: "Forest green", colors: { primaryColor: "#1F5B45", primaryHover: "#164333", accentColor: "#1F7A55", highlightColor: "#E9A23B" } },
 ];

@@ -1,4 +1,4 @@
-/* Brand-neutral mark: coding brackets around a medical cross with a search tail.
+/* Logo: a pair of code braces holding a heartbeat line ("medical" + "coding").
  * Uses the configured colours; an uploaded logo replaces it. */
 export function BrandMark({ logo, size = 32, className = "" }: { logo?: string | null; size?: number; className?: string }) {
   if (logo) {
@@ -6,16 +6,17 @@ export function BrandMark({ logo, size = 32, className = "" }: { logo?: string |
     return <img src={logo} alt="" width={size} height={size} className={`shrink-0 object-contain ${className}`} />;
   }
   return (
-    <span className={`shrink-0 rounded-lg bg-iris grid place-items-center shadow-card ${className}`} style={{ width: size, height: size }} aria-hidden>
-      <svg viewBox="0 0 64 64" style={{ width: size * 0.64, height: size * 0.64 }}>
-        <path d="M27 12H19a7 7 0 0 0-7 7v26a7 7 0 0 0 7 7h12M37 12h8a7 7 0 0 1 7 7v17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M29 22h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="var(--color-teal-bright)" />
-        <path d="M43 43l10 10" stroke="var(--color-highlight, #F4A259)" strokeWidth="6.5" strokeLinecap="round" />
+    <span className={`shrink-0 grid place-items-center ${className}`} style={{ width: size, height: size }} aria-hidden>
+      <svg viewBox="0 0 64 64" width={size} height={size}>
+        <rect width="64" height="64" rx="18" fill="var(--color-iris)" />
+        <path d="M22 14c-5 0-7 2.5-7 7v6c0 3-1.5 5-4.5 5 3 0 4.5 2 4.5 5v6c0 4.5 2 7 7 7" fill="none" stroke="#fff" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M42 14c5 0 7 2.5 7 7v6c0 3 1.5 5 4.5 5-3 0-4.5 2-4.5 5v6c0 4.5-2 7-7 7" fill="none" stroke="#fff" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19 33h7l3.5-9 5.5 17 3.5-8h6.5" fill="none" stroke="var(--color-highlight, #FF7A59)" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
   );
 }
 
 export function BrandName({ name, className = "" }: { name: string; className?: string }) {
-  return <span className={`font-semibold tracking-tight truncate ${className}`}>{name}</span>;
+  return <span className={`font-bold tracking-tight truncate ${className}`}>{name}</span>;
 }

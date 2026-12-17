@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -7,21 +7,25 @@
  * are defaults here and are overridden at runtime from the branding settings (src/lib/branding).
  * "iris" is the primary-action token; navy/teal/royal names are kept as aliases. */
 @theme {
-  --font-sans: "Inter Variable", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --color-iris: #14365C;
-  --color-iris-600: #0E2845;
-  --color-iris-50: #E8EDF3;
-  --color-highlight: #F4A259;
-  --color-navy: #14365C;          /* primary action fill */
-  --color-navy-800: #0E2845;      /* primary hover */
+  --color-iris: #2348C7;
+  --color-iris-600: #1B379E;
+  --color-iris-50: #EAEFFC;
+  --color-highlight: #FF7A59;
+  --color-coral-50: #FFF1EC;
+  --color-mint: #0B7A5A;
+  --color-mint-50: #E7F6F0;
+  --color-sun: #F5B83D;
+  --color-navy: #2348C7;          /* primary action fill */
+  --color-navy-800: #1B379E;      /* primary hover */
   --color-navy-900: #0B1A2E;      /* text on light accent fills (dark theme) */
-  --color-teal: #0B7A70;          /* accent tint for borders, badges, dark-theme primary */
-  --color-teal-strong: #0B7A70;
-  --color-teal-bright: #5FD3C6;
+  --color-teal: #0B7A5A;          /* accent tint for borders, badges, dark-theme primary */
+  --color-teal-strong: #0B7A5A;
+  --color-teal-bright: #6FE0B9;
   --color-royal: #0369A1;         /* secondary hue: in-progress, procedures */
   --color-royal-bright: #7DD3FC;
-  --color-canvas: #F7F7F8;
+  --color-canvas: #F8F7F4;
   --color-success: #16A34A;
   --color-warning: #D97706;
   --color-error: #DC2626;
@@ -41,35 +45,36 @@
   --text-xs: 0.75rem;   --text-xs--line-height: 1.05rem;
   --text-sm: 0.8125rem; --text-sm--line-height: 1.25rem;
   --text-base: 0.875rem; --text-base--line-height: 1.4rem;
-  --text-lg: 1.0625rem; --text-lg--line-height: 1.5rem;
+  --text-lg: 1.125rem; --text-lg--line-height: 1.5rem;
   --text-xl: 1.375rem;  --text-xl--line-height: 1.8rem;
-  --shadow-card: 0 1px 2px rgb(16 16 24 / 0.04), 0 1px 1px rgb(16 16 24 / 0.02);
+  --shadow-card: 0 1px 2px rgb(23 26 51 / 0.05), 0 2px 8px -2px rgb(23 26 51 / 0.06);
+  --radius-card: 16px;
   --shadow-pop: 0 12px 32px -8px rgb(16 16 24 / 0.18), 0 2px 6px rgb(16 16 24 / 0.06);
 }
 
 :root {
-  --surface-bg: #F7F7F8;
-  --surface-side: #FBFBFC;
+  --surface-bg: #F8F7F4;
+  --surface-side: #FFFFFF;
   --surface-panel: #FFFFFF;
-  --surface-subtle: #F1F1F4;
-  --surface-line: #E5E5EA;
-  --text-ink: #18181B;
-  --text-muted: #5E5F6B;
-  --text-accent: #0B7A70;
+  --surface-subtle: #F2F0EB;
+  --surface-line: #E7E3DB;
+  --text-ink: #171A33;
+  --text-muted: #5B5E76;
+  --text-accent: #0B7A5A;
   --ink-success: #15803D;
   --ink-warning: #B45309;
   --ink-error: #C81E1E;
   color-scheme: light;
 }
 .dark {
-  --surface-bg: #0E0F12;
-  --surface-side: #121317;
-  --surface-panel: #16171B;
-  --surface-subtle: #1E1F24;
-  --surface-line: #2A2B32;
+  --surface-bg: #0D0F1C;
+  --surface-side: #11142A;
+  --surface-panel: #151933;
+  --surface-subtle: #1D2240;
+  --surface-line: #2A3052;
   --text-ink: #ECECF1;
   --text-muted: #A1A2AE;
-  --text-accent: #5FD3C6;
+  --text-accent: #6FE0B9;
   --ink-success: #4ADE80;
   --ink-warning: #FBBF24;
   --ink-error: #F87171;
@@ -100,3 +105,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee { animation: marquee 60s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
+
+/* Learning visuals */
+@keyframes pop { 0% { transform: scale(.96); opacity: 0 } 100% { transform: none; opacity: 1 } }
+.pop { animation: pop .22s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pulse-ring { 0% { r: 7; opacity: .7 } 100% { r: 16; opacity: 0 } }
+.hotspot-ring { animation: pulse-ring 1.8s ease-out infinite; }
+.organ { transition: fill .15s ease, opacity .15s ease, filter .15s ease; cursor: pointer; }
+.organ:hover, .organ[data-on="true"] { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-highlight) 60%, transparent)); }
