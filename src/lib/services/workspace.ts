@@ -136,6 +136,31 @@ export async function searchCodes(c: PoolClient, q: string, onDate: string, syst
   return attachNotes(c, rows);
 }
 
+export interface CodeDetail { code: CodeInfo; lineage: CodeInfo[]; children: CodeInfo[]; synonyms: string[] }
+/** Full encoder view of one code on a date of service: hierarchy, child codes, notes, synonyms, provenance. */
+export async function codeDetail(c: PoolClient, system: string, code: string, onDate: string): Promise<CodeDetail | null> {
+  const sys = z.enum(["ICD10CM", "SYNTH_CPT"]).parse(system);
+  const cd = z.string().trim().min(1).max(20).parse(code);
+  const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(onDate);
+  const lk = await buildLookup(c, [{ system: sys, code: cd, primary: false, modifiers: [], units: 1, evidence: "" }], date);
+  const self = lk(sys, cd);
+  if (!self) return null;
+  const lineage: CodeInfo[] = [];
+  let p = self.parent ? lk(sys, self.parent) : null;
+  while (p && lineage.length < 8) { lineage.unshift(p); p = p.parent ? lk(sys, p.parent) : null; }
+  const kids = await attachNotes(c, (await c.query(`${CODE_SELECT} and r.code_system = $2 and c.parent_code = $3 order by c.code`, [date, sys, cd])).rows);
+  const syn = (await c.query(`select s.term from code_synonyms s join codes x on x.id = s.code_id join code_set_releases r on r.id = x.release_id
+    where r.code_system = $1 and x.code = $2 and r.validation_status = 'validated' and r.effective_date <= $3 and (r.expiration_date is null or r.expiration_date > $3) order by s.term`, [sys, cd, date])).rows.map((r) => r.term as string);
+  return { code: self, lineage, children: kids, synonyms: syn };
+}
+
+/** Date range covered by validated ICD-10-CM releases, for the encoder's date-of-service default. */
+export async function encoderCoverage(c: PoolClient) {
+  const r = (await c.query(`select to_char(min(effective_date),'YYYY-MM-DD') f, to_char(max(coalesce(expiration_date, '9999-12-31'::date)) - 1,'YYYY-MM-DD') t
+    from code_set_releases where code_system = 'ICD10CM' and validation_status = 'validated'`)).rows[0];
+  return { from: r.f as string | null, to: r.t as string | null };
+}
+
 /** Loads the codes needed to validate a set of lines: each code, its ancestors and the HCPCS modifiers. */
 export async function buildLookup(c: PoolClient, lines: CodeLine[], onDate: string) {
   const map = new Map<string, CodeInfo>();

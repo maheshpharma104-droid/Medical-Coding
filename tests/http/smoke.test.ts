@@ -26,6 +26,14 @@ describe("unauthenticated access", () => {
     expect([302, 303, 307]).toContain(r.status);
     expect(r.headers.get("location")).toContain("/login");
   });
+  it("landing page is public and shows the live code-search demo", async () => {
+    const r = await get("/");
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain("Learn to code charts");
+    expect(html).toContain("hero-demo");
+    expect(html).toContain("CPT® is a registered trademark");
+  });
   it("API returns 401", async () => { expect((await get("/api/v1/me")).status).toBe(401); });
   it("login page renders with security headers", async () => {
     const r = await get("/login");
@@ -49,11 +57,11 @@ describe("authenticated pages", () => {
   }
   it("overview shows the demo label and live counts", async () => {
     const html = await (await get("/app", "student")).text();
-    expect(html).toContain("Demo account");
+    expect(html).toContain("Demo · fictional data");
     expect(html).toContain("What is built so far");
   });
   it("planned modules are labelled, not faked", async () => {
-    const html = await (await get("/app/encoder", "student")).text();
+    const html = await (await get("/app/cases", "student")).text();
     expect(html).toContain("Not yet available");
   });
   it("unknown project returns 404", async () => { expect((await get("/app/projects/PRJ-NOPE-99", "student")).status).toBe(404); });
@@ -123,6 +131,11 @@ describe("coding workspace pages", () => {
     expect(html).toContain("Start coding");
     expect(html).toMatch(/href="\/app\/worklist\/[0-9a-f-]{36}"/);
     expect(html).toContain("Coming soon");
+  });
+  it("code lookup page renders for a coder", async () => {
+    const html = await (await get("/app/encoder", "coder")).text();
+    expect(html).toContain("Code lookup");
+    expect(html).toContain("demo subset");
   });
   it("another user's case id returns 404", async () => {
     const id = await allocFor("coder@lumenridge.demo.medcodeiq.test", "HCC-0002");

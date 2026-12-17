@@ -44,8 +44,8 @@ export function CommandPalette({ open, onClose, modules }: { open: boolean; onCl
   const go = (h?: Hit) => { if (!h) return; onClose(); router.push(h.href); };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex justify-center pt-[12vh]" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Global search" className="w-[600px] max-w-[92vw] h-fit rounded-lg border border-line bg-panel shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px] flex justify-center pt-[12vh]" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Global search" className="w-[600px] max-w-[92vw] h-fit rounded-xl border border-line bg-panel shadow-pop fade-in overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 px-3 h-11 border-b border-line">
           {loading ? <Loader2 size={16} className="animate-spin text-muted" /> : <Search size={16} className="text-muted" />}
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search modules, projects and courses"
@@ -61,7 +61,7 @@ export function CommandPalette({ open, onClose, modules }: { open: boolean; onCl
         </div>
         <ul id="search-results" role="listbox" className="max-h-[50vh] overflow-y-auto py-1">
           {error && <li className="px-3 py-2 text-error-ink text-xs">{error}</li>}
-          {!error && hits.length === 0 && !loading && <li className="px-3 py-6 text-center text-muted text-xs">No results for “{q}”. Code search arrives with the encoder in Phase 3.</li>}
+          {!error && hits.length === 0 && !loading && <li className="px-3 py-6 text-center text-muted text-xs">No results for “{q}”. For codes, use Code lookup (g e).</li>}
           {hits.map((h, i) => (
             <li key={h.type + h.href} role="option" aria-selected={i === sel}>
               <button onMouseEnter={() => setSel(i)} onClick={() => go(h)} className={`w-full text-left px-3 py-2 flex items-center gap-3 ${i === sel ? "bg-subtle" : ""}`}>

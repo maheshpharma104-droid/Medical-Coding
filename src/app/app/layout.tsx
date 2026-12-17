@@ -7,18 +7,19 @@ import { NAV } from "@/lib/nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await requireSession();
-  const { unread, projects, institution } = await withContext(dbContext(s), async (c) => {
+  const { unread, projects, institution, todo } = await withContext(dbContext(s), async (c) => {
+    const t = await c.query("select count(*)::int n from case_allocations where assigned_to = $1 and status in ('assigned','in_progress','rework_required')", [s.userId]);
     const [n, p, i] = await Promise.all([
       c.query("select count(*)::int n from notifications where user_id = $1 and read_at is null", [s.userId]),
       c.query("select id, code, name from projects where status = 'active' order by code"),
       c.query("select name from institutions where id = $1", [s.institutionId]),
     ]);
-    return { unread: n.rows[0].n as number, projects: p.rows, institution: (i.rows[0]?.name as string) ?? "" };
+    return { unread: n.rows[0].n as number, projects: p.rows, institution: (i.rows[0]?.name as string) ?? "", todo: t.rows[0].n as number };
   });
   const selected = (await cookies()).get("mcq_project")?.value ?? null;
   const modules = NAV.filter((m) => canAny(s.roles, m.anyOf)).map(({ key, label, href, icon, group, status, phase, shortcut }) => ({ key, label, href, icon, group, status, phase, shortcut }));
   return (
-    <AppShell modules={modules} unread={unread} projects={projects} selectedProject={projects.some((p) => p.id === selected) ? selected : null}
+    <AppShell modules={modules} todo={todo} unread={unread} projects={projects} selectedProject={projects.some((p) => p.id === selected) ? selected : null}
       user={{ name: s.fullName, email: s.email, roles: s.roles, institution: institution.replace(/\s*\(fictional demo tenant\)/, ""), isDemo: s.isDemo }}>
       {children}
     </AppShell>

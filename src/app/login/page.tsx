@@ -10,22 +10,23 @@ export default async function LoginPage() {
   const showDemo = process.env.NODE_ENV !== "production" || process.env.SHOW_DEMO_ACCOUNTS === "true";
   return (
     <main className="min-h-full grid lg:grid-cols-[1fr_440px]">
-      <section className="hidden lg:flex flex-col justify-between bg-navy text-white p-12">
+      <section className="relative overflow-hidden hidden lg:flex flex-col justify-between bg-[#18181B] text-white p-12">
+        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-iris/40 blur-3xl" aria-hidden />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/medcodeiq-horizontal-dark.svg" alt="MedCodeIQ: Learn. Code. Audit. Excel." className="h-14 w-auto self-start" />
-        <div className="max-w-lg space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight">Medical coding education and simulated production, in one workspace.</h1>
-          <p className="text-[#A7B4C6] leading-relaxed">
+        <a href="/" className="relative self-start"><img src="/brand/medcodeiq-horizontal-dark.svg" alt="MedCodeIQ: Learn. Code. Audit. Excel." className="h-12 w-auto" /></a>
+        <div className="relative max-w-lg space-y-4">
+          <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em]">Medical coding education and simulated production, in one workspace.</h1>
+          <p className="text-white/65 leading-relaxed">
             Learn the code sets, code fictional records in a professional three-panel workspace, and get audited against
             reference answers with configurable accuracy rules.
           </p>
         </div>
-        <p className="text-xs text-[#A7B4C6]">
+        <p className="relative text-xs text-white/55">
           All patient records in MedCodeIQ are fictional and for educational use only. MedCodeIQ is not affiliated with any
           encoder vendor. CPT content is used only under an AMA licence; until then synthetic identifiers are shown.
         </p>
       </section>
-      <section className="flex flex-col justify-center p-8 bg-panel">
+      <section className="flex flex-col justify-center p-8 sm:px-14 bg-panel">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/medcodeiq-horizontal-light.svg" alt="MedCodeIQ" className="h-11 w-auto self-start mb-10 lg:hidden dark:hidden" />
         <h2 className="text-xl font-semibold mb-1">Sign in</h2>

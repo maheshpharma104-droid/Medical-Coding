@@ -71,6 +71,23 @@ describe("AI suggestions", () => {
   });
 });
 
+describe("code lookup", () => {
+  it("returns hierarchy, inherited-note parents, children and synonyms", async () => {
+    const d = await withContext(coder, (c) => ws.codeDetail(c, "ICD10CM", "E11.22", "2026-03-11"), app);
+    expect(d?.lineage.map((x) => x.code)).toEqual(["E11", "E11.2"]);
+    expect(d?.code.notes.some((n) => n.type === "use_additional")).toBe(true);
+    expect(d?.lineage[0].notes.some((n) => n.type === "excludes1")).toBe(true);
+    expect(d?.synonyms).toContain("diabetic CKD");
+    const h = await withContext(coder, (c) => ws.codeDetail(c, "ICD10CM", "N18.3", "2026-03-11"), app);
+    expect(h?.children.map((x) => x.code)).toContain("N18.32");
+    expect(await withContext(coder, (c) => ws.codeDetail(c, "ICD10CM", "E11.22", "2027-01-05"), app)).toBeNull();
+  });
+  it("reports the covered date range", async () => {
+    const r = await withContext(coder, (c) => ws.encoderCoverage(c), app);
+    expect(r).toEqual({ from: "2025-10-01", to: "2026-09-30" });
+  });
+});
+
 describe("coding workflow", () => {
   it("save moves the case to in progress and stores the draft", async () => {
     const id = await alloc(coder, "HCC-0001");

@@ -3,9 +3,9 @@ import { Construction, Inbox, AlertTriangle } from "lucide-react";
 
 export function PageHeader({ title, description, actions, badge }: { title: string; description?: string; actions?: React.ReactNode; badge?: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 mb-4">
+    <div className="flex items-start justify-between gap-4 mb-5">
       <div>
-        <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">{title}{badge}</h1>
+        <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">{title}{badge}</h1>
         {description && <p className="text-muted mt-0.5 max-w-3xl">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -15,25 +15,25 @@ export function PageHeader({ title, description, actions, badge }: { title: stri
 
 export function Panel({ title, children, actions, className = "" }: { title?: string; children: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-line bg-panel ${className}`}>
-      {title && <header className="flex items-center justify-between h-10 px-4 border-b border-line"><h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h2>{actions}</header>}
+    <section className={`rounded-xl border border-line bg-panel shadow-card ${className}`}>
+      {title && <header className="flex items-center justify-between h-11 px-4 border-b border-line"><h2 className="text-[13px] font-semibold">{title}</h2>{actions}</header>}
       <div>{children}</div>
     </section>
   );
 }
 
 const TONES = {
-  neutral: "border-line text-muted",
-  success: "border-success/40 text-success-ink-ink",
-  warning: "border-warning/40 text-warning-ink-ink",
-  error: "border-error/40 text-error-ink-ink",
-  info: "border-royal/40 text-royal dark:text-royal-bright",
-  teal: "border-teal/40 text-accent",
+  neutral: "bg-subtle text-muted",
+  success: "bg-success/10 text-success-ink",
+  warning: "bg-warning/10 text-warning-ink",
+  error: "bg-error/10 text-error-ink",
+  info: "bg-royal/10 text-royal dark:text-royal-bright",
+  teal: "bg-iris/10 text-accent",
 } as const;
 export type Tone = keyof typeof TONES;
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-medium whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2 py-px text-[11px] font-medium whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
 }
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
@@ -58,7 +58,7 @@ export function ErrorState({ title, body }: { title: string; body?: string }) {
 
 export function NotYetAvailable({ phase, summary, items }: { phase: number; summary: string; items?: string[] }) {
   return (
-    <div className="rounded-lg border border-dashed border-line bg-panel p-6 max-w-3xl">
+    <div className="rounded-xl border border-dashed border-line bg-panel p-6 max-w-3xl">
       <div className="flex items-center gap-2 mb-2"><Construction size={16} className="text-warning-ink" aria-hidden /><p className="font-medium">Not yet available: scheduled for Phase {phase}</p></div>
       <p className="text-muted">{summary}</p>
       {items && items.length > 0 && <ul className="mt-3 list-disc pl-5 text-muted space-y-0.5">{items.map((i) => <li key={i}>{i}</li>)}</ul>}
@@ -70,8 +70,8 @@ export function NotYetAvailable({ phase, summary, items }: { phase: number; summ
 export function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
     <div className="px-4 py-3">
-      <p className="text-[11px] uppercase tracking-wide text-muted">{label}</p>
-      <p className="text-xl font-semibold tabular mt-0.5">{value}</p>
+      <p className="text-xs text-muted">{label}</p>
+      <p className="text-[22px] leading-7 font-semibold tabular mt-1 tracking-tight">{value}</p>
       {hint && <p className="text-[11px] text-muted mt-0.5">{hint}</p>}
     </div>
   );

@@ -41,12 +41,12 @@ export function DataTable<T>({ base, columns, rows, total, params, rowKey, empty
         <table className="w-full text-[13px]">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-line bg-subtle/60 text-left">
+            <tr className="border-b border-line text-left">
               {columns.map((c) => {
                 const activeSort = params.sort === c.key;
                 const Icon = !activeSort ? ArrowUpDown : params.dir === "asc" ? ArrowUp : ArrowDown;
                 return (
-                  <th key={c.key} scope="col" className={`px-3 h-9 font-medium text-xs text-muted whitespace-nowrap ${c.className ?? ""}`}
+                  <th key={c.key} scope="col" className={`px-4 h-10 font-medium text-xs text-muted whitespace-nowrap ${c.className ?? ""}`}
                     aria-sort={activeSort ? (params.dir === "asc" ? "ascending" : "descending") : undefined}>
                     {c.sortable ? (
                       <Link href={href(base, params, { sort: c.key, dir: activeSort && params.dir === "asc" ? "desc" : "asc", page: 1 })} className="inline-flex items-center gap-1 hover:text-ink">
@@ -63,7 +63,7 @@ export function DataTable<T>({ base, columns, rows, total, params, rowKey, empty
               <tr><td colSpan={columns.length}>{empty}</td></tr>
             ) : rows.map((r) => (
               <tr key={rowKey(r)} className="border-b border-line last:border-0 hover:bg-subtle/50">
-                {columns.map((c) => <td key={c.key} className={`px-3 py-2 align-top ${c.className ?? ""}`}>{c.render(r)}</td>)}
+                {columns.map((c) => <td key={c.key} className={`px-4 py-2.5 align-middle ${c.className ?? ""}`}>{c.render(r)}</td>)}
               </tr>
             ))}
           </tbody>

@@ -5,7 +5,9 @@ Command: `MCQ_BASE_URL=http://localhost:3100 npx vitest run` with `next start` s
 
 ## Result
 
-**Latest (13 Dec 2026, after AI suggestions and the simpler menu):** full run with the HTTP suite: 130 of 130 passed across 9 files. After two final small fixes (specific-over-unspecified suggestion rule, document scroll), unit + integration re-run: 102 of 102 passed; the HTTP suite was not re-run for those two changes.
+**Latest (17 Dec 2026, after the redesign: new palette, landing page, Code lookup):** unit + integration 104 of 104 passed; HTTP suite run on its own 31 of 31 passed (total 135). In one combined run the HTTP suite hit the login rate limit (`rate_limited`) on its fourth demo login and was skipped; it passed when run on its own. That is a test-isolation issue, not an app defect, and is still open.
+
+Previous (13 Dec 2026, after AI suggestions and the simpler menu): full run with the HTTP suite: 130 of 130 passed across 9 files. After two final small fixes (specific-over-unspecified suggestion rule, document scroll), unit + integration re-run: 102 of 102 passed; the HTTP suite was not re-run for those two changes.
 
 Previous: **120 tests, 120 passed, 0 failed** across 8 files, after adding the coding workspace (earlier runs: 77 of 77 for Phase 1, 82 of 82 after the hosted-preview build). Without a running server (no MCQ_BASE_URL) the unit and integration suites give 92 of 92. Test database rebuilt from migrations + seed before the run.
 

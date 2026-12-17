@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { themeColor: "#10243E" };
+export const viewport: Viewport = { themeColor: "#4F46E5" };
 
 // Applies the saved theme before paint to avoid a flash of the wrong theme.
 const themeScript = `try{var t=localStorage.getItem('mcq-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;

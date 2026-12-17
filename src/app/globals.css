@@ -3,18 +3,23 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand tokens. Surface tokens switch with the theme; brand tokens do not. */
+/* Design tokens ("Graphite + Iris"): neutral graphite surfaces, one indigo accent.
+ * Legacy token names (navy, teal, royal) are kept as aliases so every screen follows the palette. */
 @theme {
   --font-sans: "Inter Variable", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --color-navy: #10243E;
-  --color-navy-800: #172f4f;
-  --color-navy-900: #0b1626;
-  --color-teal: #00A896;
-  --color-teal-strong: #007a6d;   /* AA on white for text */
-  --color-teal-bright: #14C7B2;   /* for dark surfaces */
-  --color-royal: #2563EB;
-  --color-royal-bright: #6B9BFF;
-  --color-canvas: #F5F7FA;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --color-iris: #4F46E5;
+  --color-iris-600: #4338CA;
+  --color-iris-50: #EEF2FF;
+  --color-navy: #4F46E5;          /* primary action fill */
+  --color-navy-800: #4338CA;      /* primary hover */
+  --color-navy-900: #1E1B4B;      /* text on light accent fills (dark theme) */
+  --color-teal: #818CF8;          /* accent tint for borders, badges, dark-theme primary */
+  --color-teal-strong: #4338CA;
+  --color-teal-bright: #A5B4FC;
+  --color-royal: #0369A1;         /* secondary hue: in-progress, procedures */
+  --color-royal-bright: #7DD3FC;
+  --color-canvas: #F7F7F8;
   --color-success: #16A34A;
   --color-warning: #D97706;
   --color-error: #DC2626;
@@ -26,32 +31,43 @@
   --color-ink: var(--text-ink);
   --color-muted: var(--text-muted);
   --color-accent: var(--text-accent);
+  --color-side: var(--surface-side);
   --color-success-ink: var(--ink-success);
   --color-warning-ink: var(--ink-warning);
   --color-error-ink: var(--ink-error);
+
+  --text-xs: 0.75rem;   --text-xs--line-height: 1.05rem;
+  --text-sm: 0.8125rem; --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem; --text-base--line-height: 1.4rem;
+  --text-lg: 1.0625rem; --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;  --text-xl--line-height: 1.8rem;
+  --shadow-card: 0 1px 2px rgb(16 16 24 / 0.04), 0 1px 1px rgb(16 16 24 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(16 16 24 / 0.18), 0 2px 6px rgb(16 16 24 / 0.06);
 }
 
 :root {
-  --surface-bg: #F5F7FA;
+  --surface-bg: #F7F7F8;
+  --surface-side: #FBFBFC;
   --surface-panel: #FFFFFF;
-  --surface-subtle: #EEF2F6;
-  --surface-line: #DCE3EB;
-  --text-ink: #10243E;
-  --text-muted: #52637A;
-  --text-accent: #007a6d;
+  --surface-subtle: #F1F1F4;
+  --surface-line: #E5E5EA;
+  --text-ink: #18181B;
+  --text-muted: #5E5F6B;
+  --text-accent: #4338CA;
   --ink-success: #15803D;
   --ink-warning: #B45309;
-  --ink-error: #DC2626;
+  --ink-error: #C81E1E;
   color-scheme: light;
 }
 .dark {
-  --surface-bg: #0B1626;
-  --surface-panel: #10213A;
-  --surface-subtle: #16294A;
-  --surface-line: #24395C;
-  --text-ink: #E8EEF6;
-  --text-muted: #9AACC4;
-  --text-accent: #14C7B2;
+  --surface-bg: #0E0F12;
+  --surface-side: #121317;
+  --surface-panel: #16171B;
+  --surface-subtle: #1E1F24;
+  --surface-line: #2A2B32;
+  --text-ink: #ECECF1;
+  --text-muted: #A1A2AE;
+  --text-accent: #A5B4FC;
   --ink-success: #4ADE80;
   --ink-warning: #FBBF24;
   --ink-error: #F87171;
@@ -66,7 +82,19 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-:focus-visible { outline: 2px solid var(--color-royal); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-iris); outline-offset: 2px; border-radius: 4px; }
+body { font-size: var(--text-base); line-height: var(--text-base--line-height); }
+h1, h2, h3 { letter-spacing: -0.011em; }
+a, button, summary, input, select, textarea { transition: background-color .12s ease, color .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-iris) !important; box-shadow: 0 0 0 3px rgb(79 70 229 / 0.15); }
+::selection { background: rgb(79 70 229 / 0.18); }
+* { scrollbar-width: thin; scrollbar-color: var(--surface-line) transparent; }
+.font-mono { font-feature-settings: normal; letter-spacing: -0.01em; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in .16s ease-out both; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 .tabular { font-variant-numeric: tabular-nums; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 60s linear infinite; }
+.marquee:hover { animation-play-state: paused; }

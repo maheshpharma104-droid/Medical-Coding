@@ -33,7 +33,8 @@ const STATUS_TONE: Record<string, string> = {
   rework_required: "border-error/40 text-error-ink", resubmitted: "border-teal/40 text-accent", approved: "border-success/40 text-success-ink", completed: "border-success/40 text-success-ink",
 };
 const label = (s: string) => s.replace(/_/g, " ");
-const btn = "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-line text-xs font-medium hover:bg-subtle disabled:opacity-50 disabled:pointer-events-none";
+const btnBase = "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border shadow-card text-[12.5px] font-medium disabled:opacity-50 disabled:pointer-events-none";
+const btn = `${btnBase} border-line bg-panel hover:bg-subtle`;
 
 export function Workspace({ initial, api }: { initial: WorkspaceCase; api: WorkspaceApi }) {
   const [data, setData] = useState(initial);
@@ -153,10 +154,10 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
         <a href={api.worklistHref} className={btn} aria-label="Return to worklist"><ChevronLeft size={14} />Worklist</a>
         <div className="min-w-0">
-          <p className="font-semibold tracking-tight flex items-center gap-2 flex-wrap">
+          <p className="text-[15px] font-semibold tracking-tight flex items-center gap-2 flex-wrap">
             <span className="font-mono">{c.code}</span><span className="text-muted font-normal">·</span>{c.patient}
-            <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-medium ${STATUS_TONE[a.status] ?? ""}`}>{label(a.status)}</span>
-            <span className="inline-flex rounded border border-line px-1.5 py-px text-[11px] text-muted">{c.difficulty}</span>
+            <span className={`inline-flex items-center rounded-full border px-2 py-px text-[11px] font-medium ${STATUS_TONE[a.status] ?? ""}`}>{label(a.status)}</span>
+            <span className="inline-flex rounded-full bg-subtle px-2 py-px text-[11px] text-muted">{c.difficulty}</span>
           </p>
           <p className="text-xs text-muted">{c.age} y, {c.sex} · {c.encounterType} · POS {c.pos} · DOS {c.date} · {a.projectCode} {a.projectName} · {a.aiMode.charAt(0).toUpperCase() + a.aiMode.slice(1)} mode</p>
         </div>
@@ -167,25 +168,25 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
           <button className={btn} onClick={() => setDialog("hold")} disabled={!canHold || !!busy}><PauseCircle size={14} />Hold</button>
           <button className={btn} onClick={() => setDialog("query")} disabled={!canHold || !!busy}><MessageSquareText size={14} />Raise query</button>
           {canResume && <button className={btn} onClick={() => run("resume", () => api.resume(), () => { void refresh(); })} disabled={!!busy}><PlayCircle size={14} />Resume</button>}
-          <button className={`${btn} bg-navy text-white border-navy hover:bg-navy-800 dark:bg-teal dark:text-navy-900 dark:border-teal`} onClick={() => setDialog("submit")} disabled={readOnly || !!busy || lines.length === 0}>{busy === "submit" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}Submit</button>
+          <button className={`${btnBase} bg-navy text-white border-navy hover:bg-navy-800 dark:bg-teal dark:text-navy-900 dark:border-teal`} onClick={() => setDialog("submit")} disabled={readOnly || !!busy || lines.length === 0}>{busy === "submit" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}Submit</button>
           <button className={btn} onClick={() => setFocus((f) => !f)} aria-label={focus ? "Exit focus mode" : "Focus mode"} title="Distraction-free mode">{focus ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
         </div>
       </div>
       <div className="flex items-center gap-3 pb-2 text-xs">
-        <span className="rounded border border-warning/40 text-warning-ink px-1.5 py-0.5 font-medium">Fictional medical record — educational use only.</span>
+        <span className="rounded-full bg-warning/10 text-warning-ink px-2 py-0.5 font-medium">Fictional medical record — educational use only.</span>
         {dirty && <span className="text-muted">Unsaved changes</span>}
         {message && <span role="status" className={message.tone === "ok" ? "text-success-ink" : "text-error-ink"}>{message.text}</span>}
       </div>
 
       {/* Panels */}
-      <div ref={gridRef} className="flex-1 min-h-0 grid gap-0 rounded-lg border border-line bg-panel overflow-hidden"
+      <div ref={gridRef} className="flex-1 min-h-0 grid gap-0 rounded-xl border border-line bg-panel shadow-card overflow-hidden"
         style={{ gridTemplateColumns: `${widths[0]}% 6px ${widths[1]}% 6px minmax(0,1fr)` }}>
         <DocumentsPanel data={data} q={find} setQ={setFind} />
-        <div role="separator" aria-orientation="vertical" aria-label="Resize documents panel" onPointerDown={startDrag(0)} className="cursor-col-resize bg-line/60 hover:bg-royal/40" />
+        <div role="separator" aria-orientation="vertical" aria-label="Resize documents panel" onPointerDown={startDrag(0)} className="cursor-col-resize bg-line/70 hover:bg-iris/40" />
         {/* Centre */}
         <section className="flex flex-col min-h-0" aria-label="Selected codes">
           <header className="h-10 shrink-0 flex items-center justify-between px-3 border-b border-line">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Selected codes ({lines.length})</h2>
+            <h2 className="text-[13px] font-semibold">Selected codes <span className="text-muted font-normal tabular">{lines.length}</span></h2>
             <span className="text-[11px] text-muted">Alt+↑/↓ reorders</span>
           </header>
           <div className="flex-1 overflow-y-auto">
@@ -198,12 +199,12 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
                   const la = alertsFor(l.code);
                   const worst = la.find((x) => x.severity === "error") ? "error" : la.find((x) => x.severity === "warning") ? "warning" : null;
                   return (
-                    <li key={k(l)} onClick={() => setSelected(i)} className={`px-3 py-2 ${selected === i ? "bg-subtle/70" : ""}`}>
+                    <li key={k(l)} onClick={() => setSelected(i)} className={`px-3 py-2.5 border-l-2 fade-in ${selected === i ? "bg-iris/[0.05] border-iris" : "border-transparent hover:bg-subtle/50"}`}>
                       <div className="flex items-start gap-2">
                         <span className="tabular text-xs text-muted w-4 pt-0.5">{i + 1}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-semibold">{l.code}</span>
+                            <span className="font-mono font-semibold text-[13.5px]">{l.code}</span>
                             <span className={`text-[10px] rounded border px-1 ${l.system === "ICD10CM" ? "border-teal/40 text-accent" : "border-royal/40 text-royal dark:text-royal-bright"}`}>{l.system === "ICD10CM" ? "Dx" : "Proc (synthetic)"}</span>
                             {l.primary && <span className="text-[10px] rounded bg-navy text-white px-1 dark:bg-teal dark:text-navy-900">Primary</span>}
                             {worst === "error" && <XCircle size={14} className="text-error-ink" aria-label="Has errors" />}
@@ -246,12 +247,12 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
               className="mt-1 w-full rounded-md border border-line bg-panel px-2 py-1.5 text-xs" />
           </div>
         </section>
-        <div role="separator" aria-orientation="vertical" aria-label="Resize codes panel" onPointerDown={startDrag(1)} className="cursor-col-resize bg-line/60 hover:bg-royal/40" />
+        <div role="separator" aria-orientation="vertical" aria-label="Resize codes panel" onPointerDown={startDrag(1)} className="cursor-col-resize bg-line/70 hover:bg-iris/40" />
         {/* Right */}
         <section className="flex flex-col min-h-0" aria-label="Encoder and validation">
           <div role="tablist" className="h-10 shrink-0 flex items-center gap-1 px-2 border-b border-line overflow-x-auto">
             {([...(aiOn ? [["ai", "AI suggestions"]] : []), ["search", "Code search"], ["validation", `Validation${alerts ? ` (${errorCount}/${warnCount})` : ""}`], ...(score ? [["result", "Result"]] : []), ["history", "History"]] as [typeof rightTab, string][]).map(([t, lbl]) => (
-              <button key={t} role="tab" aria-selected={rightTab === t} onClick={() => setRightTab(t)} className={`h-7 px-2 rounded text-xs font-medium whitespace-nowrap inline-flex items-center gap-1 ${rightTab === t ? "bg-subtle text-ink" : "text-muted hover:text-ink"}`}>{t === "ai" && <Sparkles size={12} className="text-accent" />}{lbl}</button>
+              <button key={t} role="tab" aria-selected={rightTab === t} onClick={() => setRightTab(t)} className={`h-7 px-2.5 rounded-md text-[12.5px] font-medium whitespace-nowrap inline-flex items-center gap-1 ${rightTab === t ? "bg-subtle text-ink ring-1 ring-line" : "text-muted hover:text-ink"}`}>{t === "ai" && <Sparkles size={12} className="text-accent" />}{lbl}</button>
             ))}
           </div>
           <div className="flex-1 overflow-y-auto">
@@ -275,7 +276,7 @@ export function Workspace({ initial, api }: { initial: WorkspaceCase; api: Works
           <p className="text-sm">The case runs through validation first. If there are no errors it is submitted, and you will see a preliminary result compared with the reference answer. You cannot edit it afterwards unless it is returned for rework.</p>
           <div className="mt-4 flex justify-end gap-2">
             <button className={btn} onClick={() => setDialog(null)}>Cancel</button>
-            <button className={`${btn} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} onClick={() => { setDialog(null); submit(); }}>Validate and submit</button>
+            <button className={`${btnBase} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} onClick={() => { setDialog(null); submit(); }}>Validate and submit</button>
           </div>
         </Modal>
       )}
@@ -300,12 +301,12 @@ function DocumentsPanel({ data, q, setQ }: { data: WorkspaceCase; q: string; set
   const d = data.documents[doc];
   const re = useMemo(() => (q.trim().length >= 2 ? new RegExp(`(${q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi") : null), [q]);
   const hits = useMemo(() => (re && d ? d.sections.reduce((n, s) => n + (s.text.match(re)?.length ?? 0) + (s.heading.match(re)?.length ?? 0), 0) : 0), [re, d]);
-  const hl = (t: string) => (re ? t.split(re).map((p, i) => (i % 2 ? <mark key={i} className="bg-warning/30 text-ink rounded-sm">{p}</mark> : p)) : t);
+  const hl = (t: string) => (re ? t.split(re).map((p, i) => (i % 2 ? <mark key={i} className="bg-iris/15 text-ink rounded px-0.5 ring-1 ring-iris/25">{p}</mark> : p)) : t);
   return (
     <section className="flex flex-col min-h-0" aria-label="Patient documentation">
       <header className="shrink-0 border-b border-line">
         <div className="h-10 flex items-center gap-2 px-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Documentation</h2>
+          <h2 className="text-[13px] font-semibold">Doctor&apos;s note</h2>
           <div className="ml-auto flex items-center gap-1 h-7 rounded border border-line px-2 bg-bg">
             <Search size={12} className="text-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find in note" aria-label="Find in document" className="w-28 bg-transparent outline-none text-xs" />
@@ -319,7 +320,7 @@ function DocumentsPanel({ data, q, setQ }: { data: WorkspaceCase; q: string; set
           <div className="flex gap-1 px-2 pb-2">{data.documents.map((x, i) => <button key={x.id} onClick={() => setDoc(i)} className={`h-7 px-2 rounded text-xs ${i === doc ? "bg-subtle" : "text-muted"}`}>{x.title}</button>)}</div>
         )}
       </header>
-      <article ref={articleRef} className="flex-1 overflow-y-auto px-4 py-3 text-[13px] leading-relaxed">
+      <article ref={articleRef} className="flex-1 overflow-y-auto px-5 py-4 text-[13.5px] leading-relaxed">
         {d && <>
           <p className="text-[11px] text-warning-ink font-medium mb-2">Fictional medical record — educational use only.</p>
           <h3 className="font-semibold">{d.title}</h3>
@@ -408,7 +409,7 @@ function AiPanel({ mode, result, busy, readOnly, selectedKeys, dismissed, onLoad
         <p className="text-muted">Educational only. You decide: nothing is added until you press <b>Accept</b>, and every accepted code still needs your review and validation.</p>
         <p className="text-muted">This version reads the note with simple keyword rules. Full AI suggestions (language model) come in Phase 7.</p>
       </div>
-      <button className={`${btn} w-full justify-center h-9 bg-navy text-white border-navy hover:bg-navy-800 dark:bg-teal dark:text-navy-900 dark:border-teal`} onClick={onLoad} disabled={!!busy}>
+      <button className={`${btnBase} w-full justify-center h-9 bg-navy text-white border-navy hover:bg-navy-800 dark:bg-teal dark:text-navy-900 dark:border-teal`} onClick={onLoad} disabled={!!busy}>
         {busy === "ai" ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{result ? "Read the note again" : "Read the note and suggest codes"}
       </button>
       {result && visible.length === 0 && <p className="text-xs text-muted text-center py-2">No further suggestions. Use Code search for anything else.</p>}
@@ -502,8 +503,8 @@ function HistoryPanel({ data }: { data: WorkspaceCase }) {
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => { const f = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[60] bg-black/40 grid place-items-center p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-[460px] max-w-full rounded-lg border border-line bg-panel p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[60] bg-black/30 backdrop-blur-[2px] grid place-items-center p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} className="w-[460px] max-w-full rounded-xl border border-line bg-panel p-5 shadow-pop fade-in" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-semibold mb-2">{title}</h2>{children}
       </div>
     </div>
@@ -516,7 +517,7 @@ function TextDialog({ title, label: lbl, minLength, onClose, onSubmit }: { title
     <Modal title={title} onClose={onClose}>
       <label className="text-xs font-medium" htmlFor="dlg-text">{lbl}</label>
       <textarea id="dlg-text" autoFocus value={t} onChange={(e) => setT(e.target.value)} rows={3} className="mt-1 w-full rounded-md border border-line bg-panel px-2 py-1.5 text-sm" />
-      <div className="mt-3 flex justify-end gap-2"><button className={btn} onClick={onClose}>Cancel</button><button className={`${btn} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} disabled={t.trim().length < minLength} onClick={() => onSubmit(t.trim())}>Confirm</button></div>
+      <div className="mt-3 flex justify-end gap-2"><button className={btn} onClick={onClose}>Cancel</button><button className={`${btnBase} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} disabled={t.trim().length < minLength} onClick={() => onSubmit(t.trim())}>Confirm</button></div>
     </Modal>
   );
 }
@@ -535,7 +536,7 @@ function QueryDialog({ onClose, onSubmit, hint }: { onClose: () => void; onSubmi
       <textarea id="q-text" value={q} onChange={(e) => setQ(e.target.value)} rows={4} className="mt-1 w-full rounded-md border border-line bg-panel px-2 py-1.5 text-sm" />
       {leading && <p className="text-xs text-warning-ink mt-1">This wording may be leading. Rephrase as an open question with options.</p>}
       {hint && <p className="text-[11px] text-muted mt-1">Tip: this record was written with a query opportunity.</p>}
-      <div className="mt-3 flex justify-end gap-2"><button className={btn} onClick={onClose}>Cancel</button><button className={`${btn} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} disabled={q.trim().length < 15} onClick={() => onSubmit(type, q.trim())}>Send query</button></div>
+      <div className="mt-3 flex justify-end gap-2"><button className={btn} onClick={onClose}>Cancel</button><button className={`${btnBase} bg-navy text-white border-navy dark:bg-teal dark:text-navy-900`} disabled={q.trim().length < 15} onClick={() => onSubmit(type, q.trim())}>Send query</button></div>
     </Modal>
   );
 }

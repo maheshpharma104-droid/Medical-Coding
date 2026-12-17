@@ -26,3 +26,13 @@ Success `#16A34A`, Warning `#D97706`, Error `#DC2626`, Background `#F5F7FA`. Tea
 `#007a6d` to meet WCAG AA contrast; bright teal is reserved for dark surfaces.
 
 The mark is original work created for MedCodeIQ. A trademark clearance search has not been done.
+
+
+## Redesign, 17 Dec 2026 ("Graphite + Iris")
+Mahesh asked for new colours and a cleaner structure. The navy and teal palette is replaced by neutral graphite surfaces
+(#F7F7F8 background, #FFFFFF panels, #E5E5EA lines, #18181B text, #5E5F6B secondary text) and one indigo accent (#4F46E5,
+hover #4338CA, text #4338CA). A secondary sky-blue (#0369A1) marks in-progress items and synthetic procedures. In dark mode:
+#0E0F12 background, #16171B panels, accent text #A5B4FC. Type scale: 13.5px base, 15px for record headers, 22px for page
+titles, 44px for the landing headline. Corners: 8px controls, 12px cards. Shadows: one soft card shadow and one pop-over
+shadow. Logo geometry is unchanged; it is recoloured to indigo. Tokens live in src/app/globals.css, and the old token names
+(navy, teal, royal) are kept as aliases. The design does not imitate any encoder vendor.

@@ -18,6 +18,9 @@ AI suggestions panel in the workspace: rule- and keyword-based (no language mode
 loaded code set (never the reference answer), shows the supporting sentence, coder must accept each code. Full list in
 Learning mode, at most 3 hints in Practice mode, off in Assessment mode. E/M levels are not suggested. It misses codes and
 can suggest wrong ones (e.g. I10 next to CKD; the panel then points to I12). Language-model suggestions are Phase 7.
+Redesign (17 Dec): public landing page at / with a live demo code search, a light graphite sidebar with tasks (Home, My
+charts, Code lookup, Projects, Learning, Guidelines) and a one-click "Look up a code" button, and a working Code lookup page
+(search, hierarchy, inherited notes, child codes, synonyms, provenance, date of service) on the demo subset.
 Sidebar shows only working modules; unbuilt ones sit under a collapsed "Coming soon" group. Dashboard has a Start coding card.
 
 ## Not built yet (clearly labelled in the app)

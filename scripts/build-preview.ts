@@ -13,7 +13,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/assets`, { recursive: true });
 
 const pages: { url: string; file: string }[] = [
-  ...NAV.map((m) => ({ url: m.href, file: m.key === "overview" ? "index.html" : `${m.key}.html` })),
+  ...NAV.map((m) => ({ url: m.href, file: m.key === "overview" ? "home.html" : `${m.key}.html` })),
   { url: "/app/projects/PRJ-HCC-01", file: "project-hcc.html" },
   { url: "/app/projects/PRJ-EM-01", file: "project-em.html" },
   { url: "/app/projects/PRJ-SURG-01", file: "project-surgery.html" },
@@ -50,15 +50,15 @@ async function asset(url: string): Promise<string> {
   return name;
 }
 
-const BANNER = `<div id="pv-banner" role="note">Static preview of MedCodeIQ Phase 1: real screens captured from the running app on 13 Dec 2026, with fictional demo data. Signed in as <b>Casey Menon (demo), Professional Coder</b>. <b>Code charts (Worklist), the coding screen and its AI suggestions are interactive</b> (saved in this browser only). Other pages are snapshots: their search, forms and buttons do not work here.</div>`;
-const PV_CSS = `<style>#pv-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#10243E;color:#E8EEF6;font:12px/1.4 system-ui,sans-serif;padding:7px 14px;border-top:2px solid #00A896}#pv-banner b{color:#14C7B2}body{padding-bottom:34px}.h-dvh{height:calc(100dvh - 34px)!important}</style>`;
+const BANNER = `<div id="pv-banner" role="note">Preview of MedCodeIQ: real screens captured from the running app, with fictional demo data. Signed in as <b>Casey Menon (demo), Professional Coder</b>. <b>My charts, the coding screen, AI suggestions and Code lookup are interactive</b> (saved in this browser only). Other pages are snapshots: their search, forms and buttons do not work here.</div>`;
+const PV_CSS = `<style>#pv-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#18181B;color:#D4D4D8;font:12px/1.4 Inter,system-ui,sans-serif;padding:7px 16px;border-top:1px solid #4F46E5}#pv-banner b{color:#C7D2FE;font-weight:500}body{padding-bottom:34px}.h-dvh{height:calc(100dvh - 34px)!important}</style>`;
 const PV_JS = `<script>{const r=document.documentElement;try{if(r.dataset.theme==='dark'||(!r.dataset.theme&&localStorage.getItem('mcq-theme')==='dark'))r.classList.add('dark')}catch(e){if(r.dataset.theme==='dark')r.classList.add('dark')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.getAttribute('aria-label')||'';if(/theme/i.test(l)){e.preventDefault();const d=!r.classList.contains('dark');r.classList.toggle('dark',d);try{localStorage.setItem('mcq-theme',d?'dark':'light')}catch(x){}return}
 if(b.closest('form[data-pv-login]')||b.closest('#pv-root'))return;e.preventDefault();flash('Inactive in this static preview.')},true);
 document.addEventListener('submit',e=>{if(e.target.closest('#pv-root'))return;e.preventDefault();if(e.target.matches('[data-pv-login]'))location.href='index.html';else flash('Inactive in this static preview.')},true);
 function flash(t){const n=document.getElementById('pv-banner');const o=n.innerHTML;n.textContent=t;setTimeout(()=>n.innerHTML=o,1600)}}</script>`;
 
-async function capture(url: string, file: string, token?: string, mount?: "worklist" | "workspace") {
+async function capture(url: string, file: string, token?: string, mount?: "worklist" | "workspace" | "encoder" | "hero") {
   const res = await fetch(BASE + url, { headers: token ? { cookie: `mcq_session=${token}` } : {}, redirect: "manual" });
   if (res.status !== 200) throw new Error(`${url} -> ${res.status}`);
   let html = await res.text();
@@ -71,14 +71,17 @@ async function capture(url: string, file: string, token?: string, mount?: "workl
   html = html.replace(/<link[^>]+manifest[^>]*>/g, "");
   html = html.replace(/href="(\/[^"]*)"/g, (all, h) => { const f = fileFor(h.replace(/&amp;/g, "&")); return f ? `href="${f}"` : `href="#" data-pv-missing="1"`; });
   html = html.replace(/action="[^"]*"/g, "");
-  if (mount) {
+  if (mount === "hero") html = html.replace("</body>", `<script src="assets/preview.js"></script></body>`);
+  else if (mount) {
     html = html.replace(/>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}</g, ">Coding workspace<");
     html = html.replace(/(<main id="main"[^>]*>)[\s\S]*?(<\/main>)/, `$1<div id="pv-root" data-page="${mount}"><p class="text-muted">Loading the interactive preview…</p></div>$2`);
     html = html.replace("</body>", `<script src="assets/preview.js"></script></body>`);
   }
-  if (file === "login.html") html = html.replace(/<form[\s\S]*?<\/form>/, '<a href="index.html" style="display:flex;align-items:center;justify-content:center" class="w-full h-9 rounded-md bg-navy text-white font-medium">Enter preview (no password needed)</a><p class="text-xs text-muted mt-2">In the real app you sign in with email and password. This preview skips that.</p>');
-  html = html.replace("</head>", `<meta name="claude:search" content="Static preview of the MedCodeIQ medical coding training platform, Phase 1. Browse real screens captured from the running app: overview dashboard, projects, administration, reference data registry and learning catalogue, with fictional demo data. Resembles an enterprise healthcare SaaS admin console.">${PV_CSS}</head>`);
-  html = html.replace("</body>", `${file === "login.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "Press Enter preview.</div>") : BANNER}${PV_JS}</body>`);
+  if (file === "login.html") html = html.replace(/<form[\s\S]*?<\/form>/, '<a href="home.html" style="display:flex;align-items:center;justify-content:center" class="w-full h-10 rounded-lg bg-iris text-white font-medium shadow-card">Enter preview (no password needed)</a><p class="text-xs text-muted mt-2">In the real app you sign in with email and password. This preview skips that.</p>');
+  html = html.replace("</head>", `<meta name="claude:search" content="Preview of MedCodeIQ, a medical coding training workspace: animated landing page with a live ICD-10-CM demo code search, home dashboard, chart worklist, three-panel coding screen with validation, scoring and keyword-based AI suggestions, and a code lookup with notes and hierarchy. Fictional demo data, light graphite and indigo design.">${PV_CSS}</head>`);
+  const banner = file === "login.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "Press Enter preview.</div>")
+    : file === "index.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "<b>The code search box is live</b> (demo code subset). Press Try the workspace to open the app as a demo coder.</div>") : BANNER;
+  html = html.replace("</body>", `${banner}${PV_JS}</body>`);
   html = html.replace(/<title>[^<]*<\/title>/, (t) => t.replace("</title>", " (static preview)</title>"));
   writeFileSync(`${OUT}/${file}`, html);
 }
@@ -91,10 +94,11 @@ async function capture(url: string, file: string, token?: string, mount?: "workl
   await owner.end();
   for (const a of allocs) allocToCase.set(a.id, a.case_code);
   await capture("/login", "login.html");
+  await capture("/", "index.html", undefined, "hero");
   const first = allocs.find((a) => a.case_code === "HCC-0001")!.id;
   await capture(`/app/worklist/${first}`, "workspace.html", r.token, "workspace");
   for (const p of pages) {
-    try { await capture(p.url, p.file, r.token, p.file === "worklist.html" ? "worklist" : undefined); console.log("ok", p.file); }
+    try { await capture(p.url, p.file, r.token, p.file === "worklist.html" ? "worklist" : p.file === "encoder.html" ? "encoder" : undefined); console.log("ok", p.file); }
     catch (e) { console.log("skip", p.file, (e as Error).message); }
   }
   await getPool().end();

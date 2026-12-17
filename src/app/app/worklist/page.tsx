@@ -6,7 +6,7 @@ import { listWorklist } from "@/lib/services/workspace";
 import { Badge, EmptyState, PageHeader, Panel, Stat, type Tone } from "@/components/ui/page";
 import { DataTable, TableToolbar, parseTableParams, type Column } from "@/components/ui/data-table";
 
-export const metadata: Metadata = { title: "My Worklist" };
+export const metadata: Metadata = { title: "My charts" };
 
 interface Row { id: string; status: string; priority: string; assigned_at: string; due_at: string | null; time_spent_sec: number; case_code: string; specialty: string; encounter_type: string; difficulty: string; project_code: string; project_name: string; assignee: string | null; score: string | null }
 const STATUSES = ["assigned", "in_progress", "on_hold", "query_raised", "submitted", "under_audit", "rework_required", "resubmitted", "approved", "completed"];
@@ -40,12 +40,12 @@ export default async function Worklist({ searchParams }: { searchParams: Promise
     { key: "time", label: "Time", className: "tabular text-xs", render: (r) => `${Math.round(r.time_spent_sec / 60)} min` },
     { key: "status", label: "Status", sortable: true, render: (r) => <Badge tone={TONE[r.status] ?? "neutral"}>{r.status.replace(/_/g, " ")}</Badge> },
     { key: "score", label: "Score", className: "tabular text-xs", render: (r) => (r.score ? `${Number(r.score)}%` : "—") },
-    { key: "actions", label: "", render: (r) => <Link href={`/app/worklist/${r.id}`} className="text-xs font-medium rounded border border-line px-2 py-1 hover:bg-subtle whitespace-nowrap">{["assigned", "in_progress", "rework_required"].includes(r.status) && !team ? "Code" : "View"}</Link> },
+    { key: "actions", label: "", render: (r) => <Link href={`/app/worklist/${r.id}`} className="text-[12.5px] font-medium rounded-lg bg-iris text-white px-3 py-1.5 shadow-card hover:bg-iris-600 whitespace-nowrap">{["assigned", "in_progress", "rework_required"].includes(r.status) && !team ? "Code" : "View"}</Link> },
   ];
 
   return (
     <div className="max-w-7xl space-y-4">
-      <PageHeader title={team ? "Team worklist" : "My Worklist"} description="Fictional cases assigned for coding. Open a case to code it in the three-panel workspace."
+      <PageHeader title={team ? "Team charts" : "My charts"} description="Fictional charts assigned to you. Open one to code it."
         actions={hasPermission(s, "worklist.view_team") && hasPermission(s, "worklist.own") ? <Link href={team ? "/app/worklist" : "/app/worklist?view=team"} className="h-8 px-3 grid place-items-center rounded-md border border-line text-xs hover:bg-subtle">{team ? "Show my cases" : "Show team"}</Link> : null} />
       <Panel>
         <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-line">

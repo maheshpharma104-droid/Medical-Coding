@@ -11,6 +11,8 @@ import type { WorkspaceCase } from "@/lib/services/workspace";
 import { ICD10CM_DEMO, ICD10CM_DEMO_RELEASE, SYNTHETIC_PROCEDURES, HCPCS_MODIFIERS, type DemoCode } from "../db/seed/demo-codes";
 import { DEMO_CASES, demoAiMode, type DemoCase } from "../db/seed/demo-cases";
 import { suggestCodes, type AiMode } from "@/lib/coding/suggest";
+import { CodeLookup, type EncoderApi } from "@/components/encoder/code-lookup";
+import { HeroDemo } from "@/components/landing/hero-demo";
 import { PROJECT_TEMPLATES } from "../db/seed/catalogue";
 
 const STORE = "mcq-preview-v1";
@@ -106,7 +108,7 @@ function apiFor(k: DemoCase): WorkspaceApi {
 
 // ---------------------------------------------------------------- pages
 const TONE: Record<string, string> = { in_progress: "border-royal/40 text-royal", on_hold: "border-warning/40 text-warning-ink", query_raised: "border-warning/40 text-warning-ink", submitted: "border-teal/40 text-accent", resubmitted: "border-teal/40 text-accent" };
-const badge = (s: string, cls = "border-line text-muted") => <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-medium whitespace-nowrap ${TONE[s] ?? cls}`}>{s.replace(/_/g, " ")}</span>;
+const badge = (s: string, cls = "border-line text-muted") => <span className={`inline-flex items-center rounded-full border px-2 py-px text-[11px] font-medium whitespace-nowrap ${TONE[s] ?? cls}`}>{s.replace(/_/g, " ")}</span>;
 
 function Worklist() {
   const [, force] = useState(0);
@@ -117,27 +119,27 @@ function Worklist() {
     <div className="max-w-7xl space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">My Worklist</h1>
-          <p className="text-muted mt-0.5">Fictional cases assigned to {CODER}. Open a case to code it in the three-panel workspace.</p>
+          <h1 className="text-xl font-semibold tracking-tight">My charts</h1>
+          <p className="text-muted mt-0.5">Fictional charts assigned to {CODER}. Open one to code it.</p>
         </div>
-        <button onClick={() => { memory = {}; persist(memory); force((x) => x + 1); }} className="h-8 px-3 rounded-md border border-line text-xs hover:bg-subtle">Reset preview data</button>
+        <button onClick={() => { memory = {}; persist(memory); force((x) => x + 1); }} className="h-8 px-3 rounded-lg border border-line bg-panel shadow-card text-[12.5px] hover:bg-subtle">Reset preview data</button>
       </div>
-      <section className="rounded-lg border border-line bg-panel grid grid-cols-2 md:grid-cols-5 divide-x divide-line">
+      <section className="rounded-xl border border-line bg-panel shadow-card grid grid-cols-2 md:grid-cols-5 divide-x divide-line">
         {[["To do", count(["assigned", "in_progress", "rework_required"])], ["On hold / query", count(["on_hold", "query_raised"])], ["Submitted", count(["submitted", "resubmitted"])], ["Completed", 0], ["Avg preliminary score", scores.length ? `${(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)}%` : "—"]].map(([l, v]) => (
-          <div key={String(l)} className="px-4 py-3"><p className="text-[11px] uppercase tracking-wide text-muted">{l}</p><p className="text-xl font-semibold tabular mt-0.5">{v}</p></div>
+          <div key={String(l)} className="px-4 py-3"><p className="text-xs text-muted">{l}</p><p className="text-[22px] leading-7 font-semibold tabular mt-1 tracking-tight">{v}</p></div>
         ))}
       </section>
-      <section className="rounded-lg border border-line bg-panel overflow-x-auto">
+      <section className="rounded-xl border border-line bg-panel shadow-card overflow-x-auto">
         <table className="w-full text-[13px]">
           <caption className="sr-only">Worklist</caption>
-          <thead><tr className="border-b border-line bg-subtle/60 text-left">{["Case ID", "Project", "Specialty", "Encounter", "Difficulty", "Time", "Status", "Score", ""].map((h) => <th key={h} scope="col" className="px-3 h-9 font-medium text-xs text-muted whitespace-nowrap">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-line text-left">{["Case ID", "Project", "Specialty", "Encounter", "Difficulty", "Time", "Status", "Score", ""].map((h) => <th key={h} scope="col" className="px-4 h-10 font-medium text-xs text-muted whitespace-nowrap">{h}</th>)}</tr></thead>
           <tbody>{rows.map(({ k, s }) => (
             <tr key={k.code} className="border-b border-line last:border-0 hover:bg-subtle/50">
               <td className="px-3 py-2 font-mono text-xs"><a className="text-accent hover:underline" href={`workspace.html#${k.code}`}>{k.code}</a></td>
               <td className="px-3 text-xs">{projectOf(k).name}</td><td className="px-3 text-xs">{k.specialty}</td><td className="px-3 text-xs">{k.encounterType}</td>
               <td className="px-3 text-xs">{k.difficulty}</td><td className="px-3 text-xs tabular">{Math.round(s.time / 60)} min</td>
               <td className="px-3">{badge(s.status)}</td><td className="px-3 text-xs tabular">{s.score ? `${s.score.accuracyPct}%` : "—"}</td>
-              <td className="px-3"><a href={`workspace.html#${k.code}`} className="text-xs font-medium rounded border border-line px-2 py-1 hover:bg-subtle whitespace-nowrap">{EDITABLE.includes(s.status) ? "Code" : "View"}</a></td>
+              <td className="px-3 py-2"><a href={`workspace.html#${k.code}`} className="text-[12.5px] font-medium rounded-lg bg-iris text-white px-3 py-1.5 shadow-card hover:bg-iris-600 whitespace-nowrap">{EDITABLE.includes(s.status) ? "Code" : "View"}</a></td>
             </tr>
           ))}</tbody>
         </table>
@@ -155,5 +157,26 @@ function WorkspacePage() {
   return <Workspace key={k.code} initial={toWorkspace(k)} api={apiFor(k)} />;
 }
 
+// ---------------------------------------------------------------- code lookup
+const DEMO_FROM = ICD10CM_DEMO_RELEASE.effective;
+const DEMO_TO = new Date(new Date(ICD10CM_DEMO_RELEASE.expires + "T00:00:00Z").getTime() - 86400000).toISOString().slice(0, 10);
+const encoderApi: EncoderApi = {
+  search: (q, sys, d) => Promise.resolve({ ok: true as const, data: search(q, sys, d) }),
+  detail: (system, code, d) => {
+    const c = lookup(system as CodeSystem, code);
+    if (!c || d < c.release.effective || (c.release.expires && d >= c.release.expires)) return Promise.resolve({ ok: true as const, data: null });
+    const lineage: CodeInfo[] = [];
+    let p = c.parent ? lookup(c.system, c.parent) : null;
+    while (p) { lineage.unshift(strip(p as CodeInfo & { synonyms: string[] })); p = p.parent ? lookup(c.system, p.parent) : null; }
+    const children = [...table.values()].filter((x) => x.system === c.system && x.parent === c.code).sort((a, b) => a.code.localeCompare(b.code)).map(strip);
+    return Promise.resolve({ ok: true as const, data: { code: strip(c as CodeInfo & { synonyms: string[] }), lineage, children, synonyms: [...(c as CodeInfo & { synonyms: string[] }).synonyms].sort() } });
+  },
+};
+
 const el = document.getElementById("pv-root");
-if (el) createRoot(el).render(el.dataset.page === "workspace" ? <WorkspacePage /> : <Worklist />);
+if (el) {
+  el.innerHTML = "";
+  createRoot(el).render(el.dataset.page === "workspace" ? <WorkspacePage /> : el.dataset.page === "encoder" ? <CodeLookup api={encoderApi} coverage={{ from: DEMO_FROM, to: DEMO_TO }} defaultDate={DEMO_TO} /> : <Worklist />);
+}
+const hero = document.getElementById("hero-demo");
+if (hero) { hero.innerHTML = ""; createRoot(hero).render(<HeroDemo />); }

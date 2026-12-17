@@ -41,25 +41,33 @@ export default async function Overview() {
   return (
     <div className="max-w-6xl space-y-4">
       <PageHeader title={`Welcome, ${s.fullName.replace(/\s*\(demo\)/, "")}`}
-        description={data.project ? `Filtered to ${data.project.code} · ${data.project.name} (${data.project.fictional_client}).` : "All figures below are counted live from the database. Nothing on this page is a sample number."} />
+        description={data.project ? `Filtered to ${data.project.code} · ${data.project.name} (${data.project.fictional_client}).` : "Every number on this page is counted live from your records."} />
 
-      {canCode && (
-        <section className="rounded-lg border border-teal/40 bg-teal/5 p-5 flex flex-wrap items-center gap-6" aria-label="Start coding">
-          <div className="flex-1 min-w-[260px]">
-            <h2 className="text-base font-semibold">{toDo ? `You have ${toDo} chart${toDo === 1 ? "" : "s"} to code` : "No charts waiting for you"}</h2>
-            <p className="text-sm text-muted mt-1">{data.next ? `Next: ${data.next.case_code}, ${data.next.encounter_type} (${data.next.project}). All charts are fictional.` : "When a team lead assigns charts, they appear here."}</p>
-            <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-              <li><b className="text-ink">1.</b> Read the doctor&apos;s note</li>
-              <li><b className="text-ink">2.</b> Add codes (search, or accept AI suggestions)</li>
-              <li><b className="text-ink">3.</b> Validate, then submit to see your score</li>
+      <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4">
+        {canCode ? (
+          <section className="relative overflow-hidden rounded-xl border border-line bg-panel shadow-card p-6" aria-label="Start coding">
+            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-iris/10 blur-2xl" aria-hidden />
+            <p className="text-[12px] font-medium text-accent">Next up</p>
+            <h2 className="text-lg font-semibold tracking-tight mt-1">{toDo ? `${toDo} chart${toDo === 1 ? "" : "s"} waiting for you` : "No charts waiting for you"}</h2>
+            <p className="text-muted mt-1">{data.next ? `${data.next.case_code} · ${data.next.encounter_type} · ${data.next.project}` : "When a team lead assigns charts, they appear here."}</p>
+            <ol className="mt-4 grid sm:grid-cols-3 gap-2 text-[13px]">
+              {["Read the doctor's note", "Add codes: search or accept AI suggestions", "Validate, submit, see your score"].map((t, i) => (
+                <li key={t} className="flex items-start gap-2 rounded-lg bg-subtle/70 px-3 py-2"><span className="h-5 w-5 shrink-0 rounded-full bg-panel ring-1 ring-line grid place-items-center text-[11px] font-semibold">{i + 1}</span>{t}</li>
+              ))}
             </ol>
-          </div>
-          <div className="flex flex-col gap-2">
-            {data.next && <Link href={`/app/worklist/${data.next.id}`} className="h-10 px-5 inline-flex items-center justify-center rounded-md bg-navy text-white font-medium hover:bg-navy-800 dark:bg-teal dark:text-navy-900">Start coding</Link>}
-            <Link href="/app/worklist" className="h-9 px-4 inline-flex items-center justify-center rounded-md border border-line text-sm hover:bg-subtle">See all my charts</Link>
-          </div>
-        </section>
-      )}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {data.next && <Link href={`/app/worklist/${data.next.id}`} className="h-10 px-5 inline-flex items-center justify-center rounded-lg bg-iris text-white font-medium shadow-card hover:bg-iris-600">Start coding</Link>}
+              <Link href="/app/worklist" className="h-10 px-4 inline-flex items-center justify-center rounded-lg border border-line bg-panel hover:bg-subtle">See all my charts</Link>
+            </div>
+          </section>
+        ) : <div />}
+        <Link href="/app/encoder" className="group rounded-xl border border-line bg-panel shadow-card p-6 flex flex-col hover:border-iris/50">
+          <p className="text-[12px] font-medium text-accent">Code lookup</p>
+          <h2 className="text-lg font-semibold tracking-tight mt-1">Find any code fast</h2>
+          <p className="text-muted mt-1">Search by words, abbreviations or code. See notes, hierarchy and child codes.</p>
+          <span className="mt-auto pt-5"><span className="flex items-center gap-2 h-10 rounded-lg border border-line bg-bg px-3 text-muted group-hover:border-iris/50"><span className="font-mono text-[12px] text-ink">E11.22</span><span className="text-[13px]">type 2 diabetes, kidney…</span><span className="ml-auto text-[11px] border border-line rounded px-1">g e</span></span></span>
+        </Link>
+      </div>
 
       <Panel title="My work">
         <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-line">
@@ -94,7 +102,9 @@ export default async function Overview() {
         </Panel>
       </div>
 
-      <Panel title="What is built so far">
+      <details className="group rounded-xl border border-line bg-panel shadow-card">
+        <summary className="list-none cursor-pointer flex items-center justify-between h-11 px-4 text-[13px] font-semibold">What is built so far <span className="text-muted font-normal text-[12px] group-open:hidden">Show</span><span className="text-muted font-normal text-[12px] hidden group-open:inline">Hide</span></summary>
+        <div className="border-t border-line">
         <table className="w-full text-[13px]">
           <caption className="sr-only">Module availability by delivery phase</caption>
           <thead><tr className="text-left text-xs text-muted border-b border-line"><th className="px-4 h-8 font-medium">Module</th><th className="px-4 font-medium">Status</th><th className="px-4 font-medium">Phase</th><th className="px-4 font-medium">Scope</th></tr></thead>
@@ -109,7 +119,8 @@ export default async function Overview() {
             ))}
           </tbody>
         </table>
-      </Panel>
+        </div>
+      </details>
       <p className="text-xs text-muted">Unread notifications: <span className="tabular">{data.unread}</span>. MedCodeIQ has not had a formal HIPAA compliance assessment and stores fictional data only.</p>
     </div>
   );
