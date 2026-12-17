@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { BrandingInput, DEFAULT_BRANDING, PALETTES, brandingCss, contrast } from "@/lib/branding/config";
 
 describe("branding configuration", () => {
-  it("defaults are brand-neutral and use navy, teal and light orange", () => {
+  it("defaults are brand-neutral and use cobalt, mint and coral", () => {
     expect(DEFAULT_BRANDING.appName).toBe("Medical Coding Platform");
-    expect(PALETTES[0].key).toBe("navy_teal");
+    expect(PALETTES[0].key).toBe("cobalt_coral");
   });
   it("default text colours meet WCAG AA contrast on white", () => {
     expect(contrast(DEFAULT_BRANDING.accentColor, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
@@ -21,8 +21,8 @@ describe("branding configuration", () => {
   });
   it("emits CSS variables only from validated hex colours", () => {
     const css = brandingCss(DEFAULT_BRANDING);
-    expect(css).toContain("--color-iris:#14365C");
-    expect(css).toContain("--color-highlight:#F4A259");
+    expect(css).toContain("--color-iris:#2348C7");
+    expect(css).toContain("--color-highlight:#FF7A59");
     expect(css).not.toMatch(/[<>]/);
   });
 });

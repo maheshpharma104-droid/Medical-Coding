@@ -8,7 +8,7 @@ const started = new Date();
 let app: Pool, owner: Pool, lead: DbContext, student: DbContext, intern: DbContext, coder: DbContext, other: DbContext;
 const caseId = async (code: string) => (await owner.query("select id from medical_cases where case_code = $1", [code])).rows[0].id as string;
 const cases = async (kind: string, level?: string) => (await owner.query(
-  `select id, case_code from medical_cases where project_kind = $1 and case_code not like 'TST-%' ${level ? "and difficulty = $2" : ""} order by case_code`, level ? [kind, level] : [kind])).rows;
+  `select id, case_code from medical_cases where project_kind = $1 and case_code not like 'TST-%' and generator_version = 'handwritten-demo-v1' ${level ? "and difficulty = $2" : ""} order by case_code`, level ? [kind, level] : [kind])).rows;
 
 beforeAll(async () => {
   app = appPool(); owner = ownerPool();

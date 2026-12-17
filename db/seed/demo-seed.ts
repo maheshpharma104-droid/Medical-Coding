@@ -2,6 +2,7 @@
 import type { Client } from "pg";
 import { ICD10CM_DEMO, ICD10CM_DEMO_RELEASE, SYNTHETIC_PROCEDURES, HCPCS_MODIFIERS, type DemoCode } from "./demo-codes";
 import { DEMO_CASES, demoAiMode } from "./demo-cases";
+import { generateCharts, GENERATOR_VERSION } from "./chart-generator";
 
 async function upsertRelease(c: Client, r: { system: string; version: string; source: string; url: string | null; effective: string; expires: string | null; licence: string; notes: string }) {
   const { rows } = await c.query(
@@ -32,14 +33,15 @@ export async function seedDemoCoding(c: Client, tenantIds: Record<string, string
   const hcpcs = await upsertRelease(c, { system: "HCPCS", version: "Anatomic modifiers demo subset", source: "CMS HCPCS Level II modifiers (RT, LT) entered manually", url: null, effective: "2025-01-01", expires: null, licence: "public_domain", notes: "Two modifiers only, for laterality exercises. Full HCPCS import in Phase 3." });
   await loadCodes(c, hcpcs, HCPCS_MODIFIERS);
 
-  for (const k of DEMO_CASES) {
+  const library = [...DEMO_CASES.map((k) => ({ k, gen: 'handwritten-demo-v1' })), ...generateCharts().map((k) => ({ k, gen: GENERATOR_VERSION }))];
+  for (const { k, gen } of library) {
     const { rows } = await c.query(
       `insert into medical_cases(case_code, project_kind, specialty, encounter_type, place_of_service, difficulty, synthetic_patient_id, patient_name, patient_sex, patient_age, encounter_date, provider_specialty, teaching_points, has_query_opportunity, review_status, generator_version)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'draft','handwritten-demo-v1')
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'draft',$15)
        on conflict (case_code) do update set specialty=excluded.specialty, encounter_type=excluded.encounter_type, place_of_service=excluded.place_of_service, difficulty=excluded.difficulty,
-         patient_name=excluded.patient_name, patient_age=excluded.patient_age, encounter_date=excluded.encounter_date, teaching_points=excluded.teaching_points, has_query_opportunity=excluded.has_query_opportunity
+         patient_name=excluded.patient_name, patient_age=excluded.patient_age, encounter_date=excluded.encounter_date, teaching_points=excluded.teaching_points, has_query_opportunity=excluded.has_query_opportunity, project_kind=excluded.project_kind, synthetic_patient_id=excluded.synthetic_patient_id, patient_sex=excluded.patient_sex, provider_specialty=excluded.provider_specialty, generator_version=excluded.generator_version
        returning id`,
-      [k.code, k.kind, k.specialty, k.encounterType, k.pos, k.difficulty, k.patientId, k.patient, k.sex, k.age, k.date, k.provider, k.teaching, k.query]);
+      [k.code, k.kind, k.specialty, k.encounterType, k.pos, k.difficulty, k.patientId, k.patient, k.sex, k.age, k.date, k.provider, k.teaching, k.query, gen]);
     const caseId = rows[0].id;
     await c.query("delete from clinical_documents where case_id = $1", [caseId]);
     for (const [i, d] of k.docs.entries()) await c.query(`insert into clinical_documents(case_id, doc_type, title, authored_on, sections, sort_order) values ($1,$2,$3,$4,$5,$6)`, [caseId, d.type, d.title, d.date, JSON.stringify(d.sections), i]);
@@ -72,5 +74,5 @@ export async function seedDemoCoding(c: Client, tenantIds: Record<string, string
   const a = await assign("coder@lumenridge.demo.medcodeiq.test", () => true);
   const b = await assign("student@lumenridge.demo.medcodeiq.test", (k) => k.difficulty === "beginner");
   const d = await assign("student@harbourline.demo.medcodeiq.test", (k) => k.difficulty === "beginner");
-  return { codes: ICD10CM_DEMO.length + SYNTHETIC_PROCEDURES.length + HCPCS_MODIFIERS.length, cases: DEMO_CASES.length, allocations: a + b + d, tenants: Object.keys(tenantIds).length };
+  return { codes: ICD10CM_DEMO.length + SYNTHETIC_PROCEDURES.length + HCPCS_MODIFIERS.length, cases: library.length, allocations: a + b + d, tenants: Object.keys(tenantIds).length };
 }
