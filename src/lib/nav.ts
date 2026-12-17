@@ -12,7 +12,7 @@ export interface NavModule {
   label: string;
   href: string;
   icon: string; // lucide icon name, resolved in components/shell/icons.tsx
-  group: "Work" | "Learn" | "Quality" | "Reference" | "Account";
+  group: "Work" | "Team" | "Learn" | "Quality" | "Reference" | "Account";
   anyOf: Permission[];
   phase: number;
   status: ModuleStatus;
@@ -24,7 +24,9 @@ export const NAV: NavModule[] = [
   { key: "overview", label: "Home", href: "/app", icon: "Home", group: "Work", anyOf: ["dashboard.view"], phase: 1, status: "partial", summary: "Your work, learning and quality at a glance, calculated from database records.", shortcut: "g o" },
   { key: "worklist", label: "My charts", href: "/app/worklist", icon: "ListChecks", group: "Work", anyOf: ["worklist.own", "worklist.view_team"], phase: 3, status: "partial", summary: "Your assigned cases. Open one to code it in the three-panel workspace. Bulk allocation arrives in Phase 5.", shortcut: "g w" },
   { key: "encoder", label: "Code lookup", href: "/app/encoder", icon: "Search", group: "Work", anyOf: ["encoder.use"], phase: 3, status: "partial", summary: "Look up ICD-10-CM codes (demo subset now, full official files in Phase 3) and synthetic procedure identifiers, with tabular notes and hierarchy. CPT only via a licensed-data connector.", shortcut: "g e" },
-  { key: "projects", label: "Projects", href: "/app/projects", icon: "FolderKanban", group: "Work", anyOf: ["projects.view"], phase: 1, status: "partial", summary: "Specialty projects with SOPs, targets and audit workflow.", shortcut: "g p" },
+  { key: "specialties", label: "All specialties", href: "/app/specialties", icon: "Layers", group: "Work", anyOf: ["learning.view", "worklist.own", "projects.view"], phase: 2, status: "partial", summary: "HCC, E/M, Surgery and other specialties, each with Learn, Practice charts, Test and My scores.", shortcut: "g s" },
+  { key: "assign", label: "Assign charts", href: "/app/assign", icon: "UserPlus", group: "Team", anyOf: ["worklist.allocate"], phase: 3, status: "partial", summary: "Trainers, team leaders and admins pick a specialty, charts and people (or a batch), set a due date and assign.", shortcut: "g n" },
+  { key: "projects", label: "Projects", href: "/app/projects", icon: "FolderKanban", group: "Team", anyOf: ["projects.view"], phase: 1, status: "partial", summary: "Specialty projects with SOPs, targets and audit workflow.", shortcut: "g p" },
   { key: "queries", label: "Provider queries", href: "/app/queries", icon: "MessageSquareText", group: "Work", anyOf: ["queries.respond", "worklist.own"], phase: 4, status: "planned", summary: "Simulated provider queries: open, pending, responded, resolved and closed, with non-leading wording checks. Coders can already raise a query from the coding screen." },
   { key: "billing", label: "Billing & denials", href: "/app/billing", icon: "Receipt", group: "Work", anyOf: ["billing.work"], phase: 5, status: "planned", summary: "End-to-end billing and revenue-cycle simulation: registration, eligibility, charge entry, claims, adjudication, denials, A/R and resubmission. No real claims are sent." },
   { key: "internship", label: "Virtual Internship", href: "/app/internship", icon: "Briefcase", group: "Work", anyOf: ["internship.participate", "internship.manage"], phase: 4, status: "planned", summary: "Simulated 30/60/90-day educational internships. Not employment or accredited experience." },

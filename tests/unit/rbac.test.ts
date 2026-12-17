@@ -45,10 +45,10 @@ describe("RBAC catalogue", () => {
 });
 
 describe("navigation", () => {
-  it("has the 19 modules with valid permissions and unique links", () => {
-    expect(NAV).toHaveLength(19);
+  it("has the 21 modules with valid permissions and unique links", () => {
+    expect(NAV).toHaveLength(21);
     for (const m of NAV) for (const p of m.anyOf) expect(PERMISSIONS).toHaveProperty(p);
-    expect(new Set(NAV.map((m) => m.href)).size).toBe(19);
+    expect(new Set(NAV.map((m) => m.href)).size).toBe(21);
   });
   it("every role can reach the overview dashboard", () => {
     for (const r of Object.keys(ROLES)) expect(can([r], "dashboard.view"), r).toBe(true);

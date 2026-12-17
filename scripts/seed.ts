@@ -155,6 +155,16 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
           [inst, uid],
         );
       }
+      // Demo training batch so trainers can assign charts to a whole group at once.
+      const lum = tenantIds["lumenridge-demo"];
+      let batchId = (await c.query(`select id from batches where institution_id = $1 and name = 'Batch A · Jan 2027 (demo)'`, [lum])).rows[0]?.id;
+      if (!batchId) batchId = (await c.query(
+        `insert into batches(institution_id, name, starts_on, ends_on, trainer_id, status)
+         select $1, 'Batch A · Jan 2027 (demo)', date '2027-01-04', date '2027-03-31', id, 'active' from users where email = 'trainer@lumenridge.demo.medcodeiq.test' returning id`, [lum])).rows[0].id;
+      await c.query(
+        `insert into batch_members(batch_id, user_id, institution_id)
+         select $1, id, $2 from users where email in ('student@lumenridge.demo.medcodeiq.test','intern@lumenridge.demo.medcodeiq.test','coder@lumenridge.demo.medcodeiq.test')
+         on conflict do nothing`, [batchId, lum]);
       await c.query(
         `insert into subscriptions(institution_id, plan_key, billing_cycle, status, seats, current_period_start, current_period_end, provider)
          select id, 'free_demo', 'none', 'trialing', null, now(), now() + interval '30 days', 'manual' from institutions i

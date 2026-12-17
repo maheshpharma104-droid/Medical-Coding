@@ -17,10 +17,16 @@ const pages: { url: string; file: string }[] = [
   { url: "/app/projects/PRJ-HCC-01", file: "project-hcc.html" },
   { url: "/app/projects/PRJ-EM-01", file: "project-em.html" },
   { url: "/app/projects/PRJ-SURG-01", file: "project-surgery.html" },
+  ...["hcc", "em", "surgery"].flatMap((k) => ["learn", "practice", "test", "scores"].map((t) => ({ url: `/app/specialties/${k}?tab=${t}`, file: `sp-${k}-${t}.html` }))),
 ];
 const allocToCase = new Map<string, string>();
 const fileFor = (href: string) => {
   const path = href.split(/[?#]/)[0];
+  const sp = path.match(/^\/app\/specialties\/([a-z]+)$/);
+  if (sp) {
+    const tab = href.match(/[?&]tab=([a-z]+)/)?.[1] ?? "practice";
+    return pages.some((x) => x.file === `sp-${sp[1]}-${tab}.html`) ? `sp-${sp[1]}-${tab}.html` : "specialties.html";
+  }
   const ws = path.match(/^\/app\/worklist\/([0-9a-f-]{36})$/);
   if (ws) return allocToCase.has(ws[1]) ? `workspace.html#${allocToCase.get(ws[1])}` : "worklist.html";
   const p = pages.find((x) => x.url === path);
@@ -80,7 +86,9 @@ async function capture(url: string, file: string, token?: string, mount?: "workl
   if (file === "login.html") html = html.replace(/<form[\s\S]*?<\/form>/, '<a href="home.html" style="display:flex;align-items:center;justify-content:center" class="w-full h-10 rounded-lg bg-iris text-white font-medium shadow-card">Enter preview (no password needed)</a><p class="text-xs text-muted mt-2">In the real app you sign in with email and password. This preview skips that.</p>');
   html = html.replace("</head>", `<meta name="claude:search" content="Preview of Medical Coding Platform, a medical coding training workspace: animated landing page with a live ICD-10-CM demo code search, home dashboard, chart worklist, three-panel coding screen with validation, scoring and keyword-based AI suggestions, and a code lookup with notes and hierarchy. Fictional demo data, navy, teal and light orange design.">${PV_CSS}</head>`);
   const banner = file === "login.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "Press Enter preview.</div>")
-    : file === "index.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "<b>The code search box is live</b> (demo code subset). Press Try the workspace to open the app as a demo coder.</div>") : BANNER;
+    : file === "index.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "<b>The code search box is live</b> (demo code subset). Press Try the workspace to open the app as a demo coder.</div>")
+    : file === "assign.html" ? BANNER.replace(/Signed in as[\s\S]*$/, "This page is shown as <b>Priya Nair (demo), Team Leader</b>, because only trainers, team leaders and admins assign charts. Snapshot only: the Assign button does not work here. <a href=\"home.html\" style=\"text-decoration:underline\">Back to the coder view</a>.</div>")
+    : BANNER.replace("</div>", ' <a href="assign.html" style="text-decoration:underline">See the Assign charts page (team leader view)</a>.</div>');
   html = html.replace("</body>", `${banner}${PV_JS}</body>`);
   html = html.replace(/<title>[^<]*<\/title>/, (t) => t.replace("</title>", " (static preview)</title>"));
   writeFileSync(`${OUT}/${file}`, html);
@@ -97,7 +105,10 @@ async function capture(url: string, file: string, token?: string, mount?: "workl
   await capture("/", "index.html", undefined, "hero");
   const first = allocs.find((a) => a.case_code === "HCC-0001")!.id;
   await capture(`/app/worklist/${first}`, "workspace.html", r.token, "workspace");
+  const lead = await login({ email: "lead@lumenridge.demo.medcodeiq.test", password: process.env.DEMO_PASSWORD }, { ip: "192.0.2.201", userAgent: "preview-capture" });
+  if (!lead.ok) throw new Error("login lead " + lead.error);
   for (const p of pages) {
+    if (p.file === "assign.html") { await capture("/app/assign?project=PRJ-HCC-01", p.file, lead.token); console.log("ok", p.file, "(as team leader)"); continue; }
     try { await capture(p.url, p.file, r.token, p.file === "worklist.html" ? "worklist" : p.file === "encoder.html" ? "encoder" : undefined); console.log("ok", p.file); }
     catch (e) { console.log("skip", p.file, (e as Error).message); }
   }

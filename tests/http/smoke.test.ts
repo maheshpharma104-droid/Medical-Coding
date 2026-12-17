@@ -82,6 +82,24 @@ describe("server-side authorization", () => {
   it("student is redirected away from Quality Audit", async () => {
     expect((await get("/app/audit", "student")).headers.get("location")).toContain("/app/forbidden");
   });
+  it("specialties: student sees HCC with Learn / Practice / Test / My scores tabs", async () => {
+    const list = await (await get("/app/specialties", "student")).text();
+    expect(list).toContain("HCC Risk Adjustment");
+    const page = await get("/app/specialties/hcc?tab=practice", "student");
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    for (const t of ["Learn", "Practice charts", "Test", "My scores"]) expect(html).toContain(t);
+    expect(html).not.toContain("Assign charts</a>");
+    expect((await get("/app/specialties/not-a-specialty", "student")).status).toBe(404);
+  });
+  it("assign charts: team page for admin, refused for student", async () => {
+    const a = await get("/app/assign?project=PRJ-HCC-01", "admin");
+    expect(a.status).toBe(200);
+    expect(await a.text()).toContain("Share charts out evenly");
+    const st = await get("/app/assign", "student");
+    expect(st.status).toBe(307);
+    expect(st.headers.get("location")).toContain("/app/forbidden");
+  });
   it("branding settings: admin allowed, student refused", async () => {
     const a = await get("/app/settings/branding", "admin");
     expect(a.status).toBe(200);

@@ -9,11 +9,14 @@ import { logoutAction } from "@/app/login/actions";
 import { selectProjectAction } from "@/app/app/shell-actions";
 import { roleLabel } from "@/lib/roles";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { findSpecialty } from "@/lib/specialties";
 
 export interface ShellModule { key: string; label: string; href: string; icon: string; group: string; status: string; phase: number; shortcut?: string }
 export interface ShellProps {
   brand: { name: string; logo: string | null };
   modules: ShellModule[];
+  /** Specialties that are open now, shown as direct links in the sidebar. */
+  specialties?: { key: string; label: string }[];
   todo?: number;
   user: { name: string; email: string; roles: string[]; institution: string; isDemo: boolean };
   unread: number;
@@ -23,7 +26,7 @@ export interface ShellProps {
 }
 
 
-export function AppShell({ brand, modules, todo = 0, user, unread, projects, selectedProject, children }: ShellProps) {
+export function AppShell({ brand, modules, specialties = [], todo = 0, user, unread, projects, selectedProject, children }: ShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -75,10 +78,23 @@ export function AppShell({ brand, modules, todo = 0, user, unread, projects, sel
   const active = [...modules].sort((a, b) => b.href.length - a.href.length).find((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
   const crumbs = buildCrumbs(pathname, active, brand.name);
 
-  const primary = modules.filter((m) => m.status !== "planned" && m.group !== "Account");
+  // Projects is a manager tool: learners reach a project's SOP from its specialty page.
+  const manages = modules.some((m) => m.key === "assign");
+  const primary = modules.filter((m) => m.status !== "planned" && m.group !== "Account" && (manages || m.key !== "projects"));
   const account = modules.filter((m) => m.status !== "planned" && m.group === "Account");
   const planned = modules.filter((m) => m.status === "planned");
-  const sections: [string, ShellModule[]][] = [["Work", primary.filter((m) => m.group === "Work")], ["Learn", primary.filter((m) => m.group !== "Work")]];
+  const allSpecialties = primary.find((m) => m.key === "specialties");
+  const specialtyItems: ShellModule[] = allSpecialties ? [
+    ...specialties.map((sp) => ({ key: `sp-${sp.key}`, label: sp.label, href: `/app/specialties/${sp.key}`, icon: "", group: "Specialties", status: "partial", phase: 2 })),
+    allSpecialties,
+  ] : [];
+  const sections: [string, ShellModule[]][] = [
+    ["Work", primary.filter((m) => m.group === "Work" && m.key !== "specialties")],
+    ["Specialties", specialtyItems],
+    ["Team", primary.filter((m) => m.group === "Team")],
+    ["Learn", primary.filter((m) => !["Work", "Team"].includes(m.group))],
+  ];
+  const spActive = pathname.startsWith("/app/specialties/") ? `sp-${pathname.split("/")[3]}` : null;
 
   return (
     <div className="flex h-dvh overflow-hidden bg-bg">
@@ -99,7 +115,7 @@ export function AppShell({ brand, modules, todo = 0, user, unread, projects, sel
           {sections.map(([g, items]) => items.length > 0 && (
             <div key={g} className="mb-3">
               {!collapsed && <p className="px-4 pt-1 pb-1 text-[11px] font-medium text-muted/80">{g}</p>}
-              <ul className="space-y-px">{items.map((m) => <NavItem key={m.key} m={m} active={active?.key === m.key} collapsed={collapsed} badge={m.key === "worklist" ? todo : 0} />)}</ul>
+              <ul className="space-y-px">{items.map((m) => <NavItem key={m.key} m={m} active={spActive && specialties.some((x) => `sp-${x.key}` === spActive) ? m.key === spActive : active?.key === m.key} collapsed={collapsed} badge={m.key === "worklist" ? todo : 0} />)}</ul>
             </div>
           ))}
           {!collapsed && planned.length > 0 && (
@@ -177,7 +193,8 @@ function NavItem({ m, active, collapsed, badge }: { m: ShellModule; active: bool
     <li>
       <Link href={m.href} title={collapsed ? m.label : undefined} aria-current={active ? "page" : undefined}
         className={`relative mx-2 flex items-center gap-2.5 rounded-md px-2 h-8 text-[13.5px] ${active ? "bg-panel text-ink font-medium shadow-card ring-1 ring-line before:absolute before:-left-2 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-highlight" : "text-muted hover:text-ink hover:bg-subtle"}`}>
-        {Icon && <Icon size={16} strokeWidth={active ? 2.2 : 1.8} className={active ? "text-iris dark:text-teal-bright" : ""} aria-hidden />}
+        {Icon ? <Icon size={16} strokeWidth={active ? 2.2 : 1.8} className={active ? "text-iris dark:text-teal-bright" : ""} aria-hidden />
+          : <span className="w-4 grid place-items-center" aria-hidden><span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-highlight" : "bg-muted/50"}`} /></span>}
         {!collapsed && <span className="truncate flex-1">{m.label}</span>}
         {!collapsed && m.status === "planned" && <span className="text-[10px] tabular text-muted">P{m.phase}</span>}
         {!collapsed && badge > 0 && <span className={`text-[10px] rounded-full px-1.5 font-semibold tabular ${m.key === "notifications" ? "bg-iris text-white" : "bg-subtle text-ink ring-1 ring-line"}`}>{badge}</span>}
@@ -204,10 +221,10 @@ function ShortcutHelp({ modules, onClose }: { modules: ShellModule[]; onClose: (
 
 function buildCrumbs(pathname: string, active: ShellModule | undefined, appName: string) {
   const crumbs = [{ label: appName, href: "/app" }];
-  if (active && active.href !== "/app") crumbs.push({ label: active.label, href: active.href });
+  if (active && active.href !== "/app") crumbs.push({ label: active.key === "specialties" ? "Specialties" : active.label, href: active.href });
   if (active && pathname !== active.href && pathname.startsWith(active.href + "/")) {
     const rest = decodeURIComponent(pathname.slice(active.href.length + 1)).split("/")[0];
-    crumbs.push({ label: rest, href: pathname });
+    crumbs.push({ label: active.key === "specialties" ? (findSpecialty(rest)?.label ?? rest) : rest, href: pathname });
   }
   if (!active || active.href === "/app") crumbs[0] = { label: "Home", href: "/app" };
   return crumbs;

@@ -1,0 +1,22 @@
+# Changelog
+
+## 2026-12-17 — Specialty-first layout and chart assignment
+- New Specialties area: HCC Risk Adjustment, E/M Coding, Surgery Coding open; 11 more listed as being prepared. Each has Learn, Practice charts, Test and My scores tabs with live data.
+- New Assign charts page (trainers, team leaders, admins): pick specialty, charts, people or a whole batch, hand-out mode, due date, AI mode and priority. Notifies each person and writes the audit trail. Students receive beginner charts only.
+- Sidebar regrouped: Work, Specialties, Team, Learn. Projects moved under Team for managers; learners reach a project's SOP from its specialty page.
+- Home shows a Specialties row; overdue charts are marked.
+- Demo batch "Batch A · Jan 2027 (demo)" added to the seed.
+
+## 2026-12-17 — Brand-neutral name, branding settings, new roles (77a363c)
+- Temporary name "Medical Coding Platform" with navy, teal and light orange defaults; new logo set.
+- `branding_settings` table and Settings > Branding page (platform default and per-institution override).
+- Roles added: Intern, Simulated Healthcare Provider, Billing Specialist (with demo accounts).
+
+## 2026-12-17 — Redesign (ec32c7a)
+- Landing page with live demo code search, Code lookup page, simplified sidebar.
+
+## 2026-12-13 — Coding workspace and AI suggestions (3a1a556, 83da1df)
+- Worklist, three-panel coding screen, validation, scoring, keyword AI suggestions, 9 fictional charts.
+
+## 2026-12-13 — Phase 1 foundation (278a064)
+- Next.js + Postgres foundation, authentication, RBAC, row-level security, audit trail.

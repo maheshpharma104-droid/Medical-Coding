@@ -6,6 +6,7 @@ import { canAny } from "@/lib/auth/rbac";
 import { withContext } from "@/lib/db/pool";
 import { NAV } from "@/lib/nav";
 import { Badge, EmptyState, PageHeader, Panel, Stat } from "@/components/ui/page";
+import { specialtyOverview } from "@/lib/services/specialties";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -30,7 +31,8 @@ export default async function Overview() {
         where a.assigned_to = $1 ${pFilter} and a.status in ('rework_required','in_progress','assigned')
         order by case a.status when 'rework_required' then 0 when 'in_progress' then 1 else 2 end, a.due_at nulls last, m.case_code limit 1`, args),
     ]);
-    return { mine: mine.rows, team: teamRows.rows, courses: courses.rows[0], projects: projects.rows[0], releases: releases.rows[0], unread: unread.rows[0].n, project: project.rows[0], next: next.rows[0] as { id: string; case_code: string; encounter_type: string; project: string } | undefined };
+    const specialties = (await specialtyOverview(c, s.userId)).filter((x) => x.active);
+    return { specialties, mine: mine.rows, team: teamRows.rows, courses: courses.rows[0], projects: projects.rows[0], releases: releases.rows[0], unread: unread.rows[0].n, project: project.rows[0], next: next.rows[0] as { id: string; case_code: string; encounter_type: string; project: string } | undefined };
   });
   const sum = (rows: { n: number }[]) => rows.reduce((a, r) => a + r.n, 0);
   const by = (rows: { status: string; n: number }[], st: string) => rows.find((r) => r.status === st)?.n ?? 0;
@@ -69,6 +71,20 @@ export default async function Overview() {
         </Link>
       </div>
 
+      {canAny(s.roles, ["learning.view", "worklist.own", "projects.view"]) && data.specialties.length > 0 && (
+        <Panel title="Specialties" actions={<Link href="/app/specialties" className="text-xs underline text-muted hover:text-ink">All specialties</Link>}>
+          <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-line">
+            {data.specialties.map((x) => (
+              <Link key={x.key} href={`/app/specialties/${x.key}`} className="px-4 py-3 hover:bg-subtle group">
+                <p className="font-medium flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-highlight" aria-hidden />{x.label}</p>
+                <p className="text-xs text-muted mt-1 tabular">{x.todo} to do · {x.done} done{x.avgScore != null ? ` · avg ${x.avgScore}%` : ""}</p>
+                <p className="text-[11px] text-muted mt-1.5">Learn · Practice charts · Test · My scores</p>
+              </Link>
+            ))}
+          </div>
+        </Panel>
+      )}
+
       <Panel title="My work">
         <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-line">
           <Stat label="Assigned to me" value={myTotal} />
@@ -77,11 +93,11 @@ export default async function Overview() {
           <Stat label="Rework" value={by(data.mine, "rework_required")} />
           <Stat label="Completed" value={by(data.mine, "completed") + by(data.mine, "approved")} />
         </div>
-        {myTotal === 0 && <div className="border-t border-line"><EmptyState title="No cases are assigned to you yet." body="Fictional practice charts are assigned by a team lead. Bulk allocation tools arrive in Phase 4." /></div>}
+        {myTotal === 0 && <div className="border-t border-line"><EmptyState title="No cases are assigned to you yet." body="A trainer or team leader assigns fictional practice charts from the Assign charts page." /></div>}
       </Panel>
 
       {team && (
-        <Panel title="Team work queue">
+        <Panel title="Team work queue" actions={hasPermission(s, "worklist.allocate") ? <Link href="/app/assign" className="h-7 px-3 inline-flex items-center rounded-md bg-iris text-white text-xs font-medium hover:bg-iris-600">Assign charts</Link> : undefined}>
           {sum(data.team) === 0 ? <EmptyState title="The team queue is empty." body="No allocations exist in this institution yet." /> : (
             <div className="flex flex-wrap gap-2 p-4">{STATUS_ORDER.map((st) => <Badge key={st}>{st.replace(/_/g, " ")}: {by(data.team, st)}</Badge>)}</div>
           )}
