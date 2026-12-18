@@ -113,3 +113,4 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .hotspot-ring { animation: pulse-ring 1.8s ease-out infinite; }
 .organ { transition: fill .15s ease, opacity .15s ease, filter .15s ease; cursor: pointer; }
 .organ:hover, .organ[data-on="true"] { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-highlight) 60%, transparent)); }
+[data-part]:focus:not(:focus-visible), .organ:focus:not(:focus-visible) { outline: none; }

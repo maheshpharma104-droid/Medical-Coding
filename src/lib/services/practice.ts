@@ -1,4 +1,5 @@
 import "server-only";
+import { inOrder } from "@/lib/db/in-order";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import type { DbContext } from "@/lib/db/pool";
@@ -48,10 +49,10 @@ export async function practiceList(c: PoolClient, userId: string, raw: unknown, 
     left join lateral (select a.id, a.status, (select (s.auto_score->>'accuracyPct')::numeric from coding_submissions s where s.allocation_id = a.id and s.state = 'submitted' order by s.attempt_no desc limit 1) score
                        from case_allocations a where a.case_id = m.id and a.assigned_to = $2 order by a.created_at desc limit 1) mine on true
     where ${where.join(" and ")}`;
-  const [list, count] = await Promise.all([
-    c.query(`select m.id, m.case_code, m.encounter_type, m.difficulty, m.patient_age, m.patient_sex, m.specialty, m.has_query_opportunity,
+  const [list, count] = await inOrder([
+    () => c.query(`select m.id, m.case_code, m.encounter_type, m.difficulty, m.patient_age, m.patient_sex, m.specialty, m.has_query_opportunity,
                mine.id alloc_id, mine.status, mine.score ${sql} order by m.case_code limit ${pageSize} offset ${(f.page - 1) * pageSize}`, args),
-    c.query(`select count(*)::int n ${sql}`, args),
+    () => c.query(`select count(*)::int n ${sql}`, args),
   ]);
   return { filter: f, rows: list.rows, total: count.rows[0].n as number, pageSize, advancedLocked: !advanced };
 }

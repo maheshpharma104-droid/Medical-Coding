@@ -1,13 +1,13 @@
-# MedCodeIQ
+# Medical Coding Platform (temporary name)
 
-**Learn. Code. Audit. Excel.** A medical coding education, competency assessment and simulated production platform.
+**Learn it. Practise it. Intern with it.** Medical coding training for students: visual lessons with clickable body diagrams, practice on 1,800 fictional HCC, E/M and surgery charts in a coding tool, and a simulated internship with daily targets. The name is set in Settings > Branding.
 
 All patient records are fictional and for educational use only. No CPT content is included; CPT requires an AMA licence.
 Risk scores are educational simulations. Virtual internships are simulated and are not employment or accredited experience.
-MedCodeIQ has not been assessed for HIPAA compliance.
+This platform has not been assessed for HIPAA compliance.
 
 ## Status
-Phase 1 of 8 delivered: architecture, branding, database schema and application foundation. See `docs/10-limitations-roadmap.md`.
+See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [TEST_REPORT.md](TEST_REPORT.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Docs
 1. [Product requirements](docs/01-product-requirements.md)

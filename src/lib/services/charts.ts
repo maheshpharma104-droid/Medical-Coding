@@ -1,4 +1,5 @@
 import "server-only";
+import { inOrder } from "@/lib/db/in-order";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { recordAudit, type DbContext } from "@/lib/db/pool";
@@ -27,20 +28,20 @@ export async function specialtyOverview(c: PoolClient, userId: string) {
 export async function specialtyDetail(c: PoolClient, key: string, userId: string) {
   const sp = findSpecialty(key);
   if (!sp) return null;
-  const [project, courses, mine, tests, scores, pool] = await Promise.all([
-    c.query(`select code, name, status, description, productivity_target_per_day, quality_target_pct, tat_target_hours from projects where kind = $1 order by (status = 'active') desc, institution_id nulls last limit 1`, [key]),
-    c.query(`select c.slug, c.title, c.level, c.summary, c.status, (select count(*)::int from lessons l where l.course_id = c.id and l.status = 'published') lessons
+  const [project, courses, mine, tests, scores, pool] = await inOrder([
+    () => c.query(`select code, name, status, description, productivity_target_per_day, quality_target_pct, tat_target_hours from projects where kind = $1 order by (status = 'active') desc, institution_id nulls last limit 1`, [key]),
+    () => c.query(`select c.slug, c.title, c.level, c.summary, c.status, (select count(*)::int from lessons l where l.course_id = c.id and l.status = 'published') lessons
              from courses c where c.track = any($1) order by array_position($1::text[], c.track), c.sort_order`, [sp.tracks]),
-    c.query(`select a.id, a.status, a.priority, a.due_at, a.ai_mode, m.case_code, m.encounter_type, m.difficulty, u.full_name assigned_by,
+    () => c.query(`select a.id, a.status, a.priority, a.due_at, a.ai_mode, m.case_code, m.encounter_type, m.difficulty, u.full_name assigned_by,
                (select (s.auto_score->>'accuracyPct')::numeric from coding_submissions s where s.allocation_id = a.id and s.state = 'submitted' order by attempt_no desc limit 1) score
              from case_allocations a join medical_cases m on m.id = a.case_id join projects p on p.id = a.project_id left join users u on u.id = a.assigned_by
              where p.kind = $1 and a.assigned_to = $2
              order by case when a.status = any($3) then 0 else 1 end, a.due_at nulls last, m.case_code`, [key, userId, OPEN]),
-    c.query(`select t.title, t.status from assessments t join projects p on p.id = t.project_id where p.kind = $1 order by t.title`, [key]),
-    c.query(`select m.case_code, s.attempt_no, s.submitted_at, (s.auto_score->>'accuracyPct')::numeric pct
+    () => c.query(`select t.title, t.status from assessments t join projects p on p.id = t.project_id where p.kind = $1 order by t.title`, [key]),
+    () => c.query(`select m.case_code, s.attempt_no, s.submitted_at, (s.auto_score->>'accuracyPct')::numeric pct
              from coding_submissions s join case_allocations a on a.id = s.allocation_id join medical_cases m on m.id = a.case_id join projects p on p.id = a.project_id
              where p.kind = $1 and s.submitted_by = $2 and s.state = 'submitted' order by s.submitted_at desc limit 50`, [key, userId]),
-    c.query(`select count(*)::int n from medical_cases where project_kind = $1`, [key]),
+    () => c.query(`select count(*)::int n from medical_cases where project_kind = $1`, [key]),
   ]);
   return { specialty: sp, project: project.rows[0] ?? null, courses: courses.rows, mine: mine.rows, tests: tests.rows, scores: scores.rows, chartPool: pool.rows[0].n as number };
 }
@@ -53,19 +54,19 @@ export async function assignmentData(c: PoolClient, ctx: DbContext, projectCode:
   const projects = (await c.query(`select id, code, name, kind from projects where status = 'active' order by code`)).rows
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const project = projects.find((p) => p.code === projectCode) ?? projects[0] ?? null;
-  const [charts, learners, batches, recent] = await Promise.all([
-    project ? c.query(
+  const [charts, learners, batches, recent] = await inOrder([
+    () => project ? c.query(
       `select m.id, m.case_code, m.encounter_type, m.difficulty, m.patient_name,
          (select count(*)::int from case_allocations a where a.case_id = m.id and a.institution_id = $2 and a.status = any($3)) open_count
        from medical_cases m where m.project_kind = $1 order by m.difficulty, m.case_code`, [project.kind, ctx.institutionId, OPEN]) : { rows: [] },
-    c.query(
+    () => c.query(
       `select u.id, u.full_name, u.email, array_agg(r.role_key order by r.role_key) roles,
          (select count(*)::int from case_allocations a where a.assigned_to = u.id and a.status = any($2)) open_count
        from users u join user_roles r on r.user_id = u.id
        where u.institution_id = $1 and u.status = 'active'
        group by u.id order by u.full_name`, [ctx.institutionId, OPEN]),
-    c.query(`select b.id, b.name, array_agg(m.user_id) members from batches b join batch_members m on m.batch_id = b.id where b.institution_id = $1 and b.status = 'active' group by b.id order by b.name`, [ctx.institutionId]),
-    c.query(
+    () => c.query(`select b.id, b.name, array_agg(m.user_id) members from batches b join batch_members m on m.batch_id = b.id where b.institution_id = $1 and b.status = 'active' group by b.id order by b.name`, [ctx.institutionId]),
+    () => c.query(
       `select a.id, m.case_code, p.code project_code, u.full_name assignee, b.full_name assigned_by, a.status, a.due_at, a.assigned_at, a.ai_mode
        from case_allocations a join medical_cases m on m.id = a.case_id join projects p on p.id = a.project_id
          left join users u on u.id = a.assigned_to left join users b on b.id = a.assigned_by

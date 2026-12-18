@@ -14,9 +14,17 @@ import { suggestCodes, type AiMode } from "@/lib/coding/suggest";
 import { CodeLookup, type EncoderApi } from "@/components/encoder/code-lookup";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { PROJECT_TEMPLATES } from "../db/seed/catalogue";
+import { generateCharts } from "../db/seed/chart-generator";
+import { SystemExplorer } from "@/components/learn/explorer";
+import { BodyMap } from "@/components/learn/diagrams";
+import { LessonPlayer, type GradeFn } from "@/components/learn/lesson-player";
+import { findSystem } from "@/content/anatomy";
+import { UNITS, findLesson } from "@/content/lessons";
 
 const STORE = "mcq-preview-v1";
-const CODER = "Casey Menon (demo)";
+let LIBRARY: DemoCase[] | null = null;
+const libraryCase = (code: string) => (LIBRARY ??= generateCharts(1)).find((x) => x.code === code);
+const CODER = "Morgan Das (demo)";
 
 // ---------------------------------------------------------------- reference data
 const releases = {
@@ -152,7 +160,7 @@ function Worklist() {
 function WorkspacePage() {
   const [code, setCode] = useState(() => decodeURIComponent(location.hash.slice(1)) || DEMO_CASES[0].code);
   useEffect(() => { const f = () => setCode(decodeURIComponent(location.hash.slice(1)) || DEMO_CASES[0].code); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
-  const k = DEMO_CASES.find((x) => x.code === code);
+  const k = DEMO_CASES.find((x) => x.code === code) ?? libraryCase(code);
   if (!k) return <p className="text-muted">Case {code} not found. <a className="underline" href="worklist.html">Back to worklist</a></p>;
   return <Workspace key={k.code} initial={toWorkspace(k)} api={apiFor(k)} />;
 }
@@ -180,3 +188,28 @@ if (el) {
 }
 const hero = document.getElementById("hero-demo");
 if (hero) { hero.innerHTML = ""; createRoot(hero).render(<HeroDemo />); }
+
+// ---------------------------------------------------------------- learning (body explorer, lessons)
+// The lesson answer keys below ship in this static preview only. In the app they stay in the
+// database and are checked by the grade_lesson function on the server.
+const explorerEl = document.querySelector<HTMLElement>("[data-pv-explorer]");
+if (explorerEl) { const s = findSystem(explorerEl.dataset.pvExplorer!); if (s) { explorerEl.innerHTML = ""; createRoot(explorerEl).render(<SystemExplorer system={s} />); } }
+const bodyEl = document.querySelector<HTMLElement>("[data-pv-bodymap]");
+if (bodyEl) { bodyEl.innerHTML = ""; createRoot(bodyEl).render(<><BodyMap active={null} onPick={(k) => { location.href = `body-${k}.html`; }} /><p className="text-xs text-muted text-center mt-1">Tap an organ to open its system</p></>); }
+const lessonEl = document.querySelector<HTMLElement>("[data-pv-lesson]");
+if (lessonEl) {
+  const [unitKey, slug] = lessonEl.dataset.pvLesson!.split("--");
+  const f = findLesson(unitKey, slug);
+  if (f) {
+    const all = UNITS.flatMap((u) => u.lessons.map((l) => ({ u, l })));
+    const i = all.findIndex((x) => x.u.key === unitKey && x.l.slug === slug);
+    const nx = all[i + 1];
+    // Same choice rotation as the seed, so the right answer is not always first.
+    const qs = f.lesson.checks.map((q, qi) => { const n = q.choices.length, r = (qi + 1) % n; return { ...q, choices: q.choices.map((_, i) => q.choices[(i + r) % n]), answer: (q.answer - r + n) % n }; });
+    const grade: GradeFn = ({ answers }) => Promise.resolve({ ok: true as const, data: qs.map((q, qi) => ({ checkId: String(qi), chosen: answers[String(qi)], correct: q.answer, isCorrect: answers[String(qi)] === q.answer, explanation: q.explanation })) });
+    lessonEl.innerHTML = "";
+    createRoot(lessonEl).render(<LessonPlayer title={f.lesson.title} unitTitle={f.unit.title} unitColor={f.unit.color} cards={f.lesson.cards}
+      checks={qs.map((q, qi) => ({ id: String(qi), prompt: q.prompt, choices: q.choices }))} lessonId="preview" done={false} bestScore={null}
+      next={nx ? { href: `lesson-${nx.u.key}--${nx.l.slug}.html`, title: nx.l.title } : null} grade={grade} practiceHref="practice.html" />);
+  }
+}

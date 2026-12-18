@@ -16,7 +16,7 @@ export default async function AssignPage({ searchParams }: { searchParams: Promi
   const d = await withContext(dbContext(s), (c) => assignmentData(c, dbContext(s), want));
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title="Assign charts" description="Choose a specialty, tick the charts, tick the people (or a whole batch), set a due date and assign. Each person is notified and the charts appear in their My charts list." />
+      <PageHeader title="Assign charts" description="Choose a specialty, tick the charts, tick the people (or a whole batch), set a due date and assign. Each person is notified and the charts appear on their Home page under Charts waiting for you." />
       {!d.project ? <Panel><EmptyState title="No active projects" body="Activate a project first under Projects." /></Panel> : (
         <>
           <nav aria-label="Specialty" className="flex flex-wrap gap-2">

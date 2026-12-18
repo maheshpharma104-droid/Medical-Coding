@@ -1,14 +1,12 @@
 "use client";
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Lightbulb, Trophy } from "lucide-react";
 import type { Card } from "@/content/lessons";
 import { SYSTEMS } from "@/content/anatomy";
 import { SYSTEM_DIAGRAMS } from "./diagrams";
-import { gradeLessonAction } from "@/app/app/learn/actions";
 
 interface CheckQ { id: string; prompt: string; choices: string[] }
-interface Result { checkId: string; chosen: number; correct: number; isCorrect: boolean; explanation: string }
+export interface Result { checkId: string; chosen: number; correct: number; isCorrect: boolean; explanation: string }
 
 /** Inline markdown: **bold**, *italic*, one paragraph per line. */
 function Rich({ text }: { text: string }) {
@@ -56,9 +54,12 @@ function Visual({ name }: { name: string }) {
   return null;
 }
 
-export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lessonId, next, done, bestScore }: {
+export type GradeFn = (input: { lessonId: string; answers: Record<string, number> }) => Promise<{ ok: true; data: Result[] } | { ok: false; error: string }>;
+
+export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lessonId, next, done, bestScore, grade, practiceHref = "/app/practice" }: {
   title: string; unitTitle: string; unitColor: string; cards: Card[]; checks: CheckQ[]; lessonId: string;
   next: { href: string; title: string } | null; done: boolean; bestScore: number | null;
+  grade: GradeFn; practiceHref?: string;
 }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -72,7 +73,7 @@ export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lesso
 
   const submit = () => start(async () => {
     setError(null);
-    const r = await gradeLessonAction({ lessonId, answers });
+    const r = await grade({ lessonId, answers });
     if (r.ok) setResults(r.data); else setError(r.error);
   });
 
@@ -127,8 +128,8 @@ export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lesso
             <div className="rounded-3xl bg-iris text-white p-6 flex flex-wrap items-center gap-4 pop">
               <Trophy size={36} className="text-highlight" />
               <div className="flex-1"><p className="text-sm opacity-80">Quiz score</p><p className="text-3xl font-extrabold">{score}%</p><p className="text-sm opacity-90">{score === 100 ? "Excellent. Lesson complete." : "Lesson complete. Read the explanations, then try a practice chart."}</p></div>
-              {next ? <Link href={next.href} className="h-11 px-5 rounded-full bg-white text-iris font-bold inline-flex items-center gap-2">Next: {next.title}<ArrowRight size={16} /></Link>
-                : <Link href="/app/practice" className="h-11 px-5 rounded-full bg-white text-iris font-bold inline-flex items-center gap-2">Practise on charts<ArrowRight size={16} /></Link>}
+              {next ? <a href={next.href} className="h-11 px-5 rounded-full bg-white text-iris font-bold inline-flex items-center gap-2">Next: {next.title}<ArrowRight size={16} /></a>
+                : <a href={practiceHref} className="h-11 px-5 rounded-full bg-white text-iris font-bold inline-flex items-center gap-2">Practise on charts<ArrowRight size={16} /></a>}
             </div>
           )}
           {error && <p role="alert" className="text-error-ink text-sm">{error}</p>}

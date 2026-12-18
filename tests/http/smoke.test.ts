@@ -12,7 +12,7 @@ const get = (path: string, who?: string) => fetch(BASE + path, { redirect: "manu
 
 beforeAll(async () => {
   app = appPool();
-  for (const [k, email] of Object.entries({ coder: "coder@lumenridge.demo.medcodeiq.test", student: "student@lumenridge.demo.medcodeiq.test", admin: "admin@lumenridge.demo.medcodeiq.test", superadmin: "superadmin@demo.medcodeiq.test", harbour: "student@harbourline.demo.medcodeiq.test" })) {
+  for (const [k, email] of Object.entries({ coder: "coder@lumenridge.demo.medcodeiq.test", student: "student@lumenridge.demo.medcodeiq.test", intern: "intern@lumenridge.demo.medcodeiq.test", admin: "admin@lumenridge.demo.medcodeiq.test", superadmin: "superadmin@demo.medcodeiq.test", harbour: "student@harbourline.demo.medcodeiq.test" })) {
     const r = await login({ email, password: DEMO_PW }, { ip: "192.0.2.1", userAgent: "http-smoke" }, app);
     if (!r.ok) throw new Error(`login ${k} failed: ${r.error}`);
     cookies[k] = r.token;
@@ -26,11 +26,13 @@ describe("unauthenticated access", () => {
     expect([302, 303, 307]).toContain(r.status);
     expect(r.headers.get("location")).toContain("/login");
   });
-  it("landing page is public and shows the live code-search demo", async () => {
+  it("landing page is public, explains learn/practise/intern and shows the live code-search demo", async () => {
     const r = await get("/");
     expect(r.status).toBe(200);
     const html = await r.text();
-    expect(html).toContain("Learn to code charts");
+    expect(html).toContain("Intern with it.");
+    expect(html).toContain("1,000 HCC charts");
+    expect(html).toContain("The internship is simulated");
     expect(html).toContain("hero-demo");
     expect(html).toContain("CPT® is a registered trademark");
   });
@@ -58,19 +60,48 @@ describe("unauthenticated access", () => {
 });
 
 describe("authenticated pages", () => {
-  for (const path of ["/app", "/app/projects", "/app/projects/PRJ-HCC-01", "/app/learning", "/app/guidelines", "/app/notifications", "/app/settings", "/app/encoder", "/app/worklist"]) {
+  for (const path of ["/app", "/app/learn", "/app/learn/body", "/app/learn/body/cardiovascular", "/app/learn/systems/cardiovascular", "/app/learn/hcc/meat", "/app/practice", "/app/practice?kind=em&level=beginner", "/app/internship", "/app/notifications", "/app/settings", "/app/encoder", "/app/worklist"]) {
     it(`student can load ${path}`, async () => { expect((await get(path, "student")).status).toBe(200); });
   }
-  it("overview shows the demo label and live counts", async () => {
+  it("home greets the learner and shows the demo label", async () => {
     const html = await (await get("/app", "student")).text();
     expect(html).toContain("Demo · fictional data");
-    expect(html).toContain("What is built so far");
+    expect(html).toContain("Welcome back");
+    expect(html).toContain("Start learning");
   });
-  it("planned modules are labelled, not faked", async () => {
-    const html = await (await get("/app/cases", "student")).text();
-    expect(html).toContain("Not yet available");
+  it("top menu has Learn, Practice and Internship and no Team for a student", async () => {
+    const html = await (await get("/app", "student")).text();
+    for (const t of [">Learn<", ">Practice<", ">Internship<"]) expect(html).toContain(t);
+    expect(html).not.toContain('href="/app/assign"');
   });
-  it("unknown project returns 404", async () => { expect((await get("/app/projects/PRJ-NOPE-99", "student")).status).toBe(404); });
+  it("body explorer shows clickable diagram parts with the ICD-10-CM chapter", async () => {
+    const html = await (await get("/app/learn/body/cardiovascular", "student")).text();
+    expect(html).toContain("Left ventricle");
+    expect(html).toContain("I00–I99");
+    expect(html).toContain('data-part="');
+    expect((await get("/app/learn/body/not-a-system", "student")).status).toBe(404);
+  });
+  it("lesson page sends questions but not the answers or explanations", async () => {
+    const html = await (await get("/app/learn/terms/word-building", "student")).text();
+    expect(html).toContain("Cholecystectomy means");
+    expect(html).not.toContain("chole (bile) + cyst (sac)");
+    expect(html).not.toMatch(/"answer(_index)?":/);
+    expect((await get("/app/learn/terms/no-such-lesson", "student")).status).toBe(404);
+  });
+  it("practice lists fictional charts by specialty", async () => {
+    const html = await (await get("/app/practice", "coder")).text();
+    expect(html).toContain("HCC risk adjustment");
+    expect(html).toMatch(/HCC-1\d{3}/);
+    expect(html).toContain("Give me a new chart");
+  });
+  it("internship page is labelled simulated and shows the intern's day and targets", async () => {
+    const html = (await (await get("/app/internship", "intern")).text()).replace(/<!-- -->/g, "");
+    expect(html).toContain("Simulated educational internship");
+    expect(html).toContain("Not employment");
+    expect(html).toMatch(/Day \d+ of 30/);
+    expect(html).toContain("Daily log");
+  });
+  it("unknown project returns 404", async () => { expect((await get("/app/projects/PRJ-NOPE-99", "admin")).status).toBe(404); });
 });
 
 describe("server-side authorization", () => {
@@ -78,19 +109,6 @@ describe("server-side authorization", () => {
     const r = await get("/app/admin", "student");
     expect([302, 303, 307]).toContain(r.status);
     expect(r.headers.get("location")).toContain("/app/forbidden");
-  });
-  it("student is redirected away from Quality Audit", async () => {
-    expect((await get("/app/audit", "student")).headers.get("location")).toContain("/app/forbidden");
-  });
-  it("specialties: student sees HCC with Learn / Practice / Test / My scores tabs", async () => {
-    const list = await (await get("/app/specialties", "student")).text();
-    expect(list).toContain("HCC Risk Adjustment");
-    const page = await get("/app/specialties/hcc?tab=practice", "student");
-    expect(page.status).toBe(200);
-    const html = await page.text();
-    for (const t of ["Learn", "Practice charts", "Test", "My scores"]) expect(html).toContain(t);
-    expect(html).not.toContain("Assign charts</a>");
-    expect((await get("/app/specialties/not-a-specialty", "student")).status).toBe(404);
   });
   it("assign charts: team page for admin, refused for student", async () => {
     const a = await get("/app/assign?project=PRJ-HCC-01", "admin");
@@ -157,11 +175,10 @@ describe("coding workspace pages", () => {
     expect(html).toContain("AI suggestions");
     expect(html).not.toContain("SYN-EM-OFN3"); // answer key never sent to the browser before submission
   });
-  it("dashboard offers Start coding and the menu groups unbuilt modules under Coming soon", async () => {
+  it("home lists the coder's waiting charts with a link into the coding tool", async () => {
     const html = await (await get("/app", "coder")).text();
-    expect(html).toContain("Start coding");
+    expect(html).toContain("Charts waiting for you");
     expect(html).toMatch(/href="\/app\/worklist\/[0-9a-f-]{36}"/);
-    expect(html).toContain("Coming soon");
   });
   it("code lookup page renders for a coder", async () => {
     const html = await (await get("/app/encoder", "coder")).text();
@@ -173,7 +190,7 @@ describe("coding workspace pages", () => {
     expect((await get(`/app/worklist/${id}`, "harbour")).status).toBe(404);
   });
   it("project page lists its fictional cases", async () => {
-    const html = await (await get("/app/projects/PRJ-SURG-01", "coder")).text();
+    const html = await (await get("/app/projects/PRJ-SURG-01", "admin")).text();
     expect(html).toContain("SRG-0001"); expect(html).toContain("Open");
   });
 });

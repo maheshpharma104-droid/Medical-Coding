@@ -1,29 +1,36 @@
 # Development status
 
-Last updated: 2026-12-17. Temporary product name: **Medical Coding Platform** (set in Settings > Branding, never hard-coded).
+Last updated: 2026-12-18. Temporary product name: **Medical Coding Platform** (set in Settings > Branding, never hard-coded).
 
 Status words: **Done** = built and covered by executed tests. **Partial** = some of the section works; the rest is listed. **Pending** = not started. Phases follow the 7-phase plan in the 31-section specification.
 
-## Navigation (changed 2026-12-17 after user feedback)
+## Rebuild (2026-12-17/18, after user feedback)
 
-The app is organised **by specialty**. The sidebar shows Work (Home, My charts, Code lookup), Specialties (HCC Risk Adjustment, E/M Coding, Surgery Coding, All specialties), Team (Assign charts, Projects, for trainers, team leaders and admins only) and Learn (Learning, Guidelines). Each specialty page has four tabs: Learn, Practice charts, Test, My scores.
+The owner asked for a new product built from scratch, useful for students. The old screens were removed (kept on the GitHub branch `archive/previous-ui`); the secure backend (auth, RLS, answer-key protection, coding workspace engine) was kept.
+
+New top menu: **Home · Learn · Practice · Internship · Code lookup**, plus **Team** for trainers, team leaders and admins. Projects, Notifications, Administration and Settings sit in the avatar menu.
+
+- **Learn**: body explorer with 7 clickable body-system diagrams (explore mode and a "Find the part" quiz), and 16 visual lessons in 6 units (body systems, medical words, ICD-10-CM basics, HCC, E/M, surgery) with quizzes graded on the server.
+- **Practice**: pick HCC, E/M or Surgery, filter by level, open any of 1,800 generated fictional charts (plus 9 hand-written ones) in the coding tool. Students are limited to beginner charts.
+- **Internship (simulated)**: 30/60/90-day programmes, phases (onboarding, guidelines, training, assessment, production, final evaluation), today's chart target, accuracy, attendance and a daily log with mentor feedback.
+- New look: cobalt and coral, Plus Jakarta Sans, new logo.
 
 ## Spec sections
 
 | # | Section | Status | Notes |
 |---|---|---|---|
 | 1 | Temporary branding | Done | Name, company, tagline, logo, colours, login text, certificate/report/email footers in `branding_settings`; platform default plus per-institution override; Settings > Branding. |
-| 2 | Visual design (navy, teal, white, light orange) | Done | Tokens in `globals.css`, runtime overrides from branding. Palette presets and contrast warnings. |
+| 2 | Visual design | Done | Rebuilt: cobalt #2348C7, coral #FF7A59, mint #0B7A5A on warm white; tokens in `globals.css`, runtime overrides from branding. |
 | 3 | User roles (10) | Partial | All 10 roles, permissions and demo accounts exist. Role-specific dashboards for Provider and Billing come with Phases 4 and 5. |
 | 4 | Authentication | Partial | Email/password (scrypt), DB sessions, lockout, rate limits. Sign-up, invite, password reset and email verification: Phase 2. |
-| 5 | Learning management (LMS) | Partial | 20 course tracks registered and linked to specialties. Lesson player, quizzes and progress: Phase 2. |
-| 6 | Specialty modules (18) | Partial | 14 specialties listed; HCC, E/M and Surgery are open with practice charts. Others show "being prepared". |
-| 7 | Synthetic database minimums | Pending | 9 hand-written fictional charts today. Reproducible generator for 1,800 charts etc.: Phase 3. |
+| 5 | Learning management (LMS) | Partial | 16 published visual lessons with server-graded quizzes and progress (`grade_lesson`, migration 0008); body explorer. Authoring screens: later. |
+| 6 | Specialty modules (18) | Partial | HCC, E/M and Surgery have charts and lessons. Other specialties: later. |
+| 7 | Synthetic database minimums | Partial | 1,000 HCC, 400 E/M, 400 surgery charts from a reproducible generator (`db/seed/chart-generator.ts`, seed 20261217), flagged for SME review. Codes come from the demo subset; checking every code against the official CDC/CMS files needs those hosts allowed. Other minimums (assessments, providers etc.): later. |
 | 8 | Answer-key protection | Done | Reference answers readable only with `answers.view` (RLS); never sent to coders. SME validation flag on cases. |
 | 9 | Coding workspace | Partial | Three panels, draft save, validation, submit, hold, query, AI suggestions, scoring. Autosave timer, POA, next/previous chart: Phase 3. |
 | 10 | Encoder (ICD-10-CM, PCS, CPT, HCPCS) | Partial | Demo ICD-10-CM subset (98 records incl. synthetic procedures and 2 HCPCS modifiers). Full CMS import blocked from this container (www.cms.gov 403). CPT only with an AMA licence. |
 | 11 | Chart allocation | Done | Assign charts page: specialty, charts, people or batch, "everyone" or "share evenly", due date, AI mode, priority; notifications and audit trail. |
-| 12 | Virtual internship | Pending | Phase 4. Always labelled simulated, never employment. |
+| 12 | Virtual internship | Partial | Enrol, phases, daily target hand-out, daily log, attendance, demo mentor feedback. Trainer review and final evaluation screens: later. Always labelled simulated. |
 | 13 | Quality audit | Pending | Phase 4 (tables exist). |
 | 14 | Provider queries | Partial | Coders can raise a query from the workspace. Provider response screen: Phase 4. |
 | 15 | Assessments / exams | Pending | Phase 2 (Test tab shows an honest empty state). |
@@ -41,14 +48,14 @@ The app is organised **by specialty**. The sidebar shows Work (Home, My charts, 
 | 27 | Testing | Partial | See `TEST_REPORT.md`. No end-to-end browser suite yet. |
 | 28 | Documentation | Done | README, DEVELOPMENT_STATUS, DATABASE_SCHEMA, API_DOCUMENTATION, TEST_REPORT, SECURITY_CHECKLIST, DEPLOYMENT_GUIDE, CHANGELOG. |
 | 29 | Compliance wording | Done | Fictional-record label, simulation labels, CPT licence notice, no HIPAA claim. |
-| 30 | Phased plan | In progress | Phase 1 complete; parts of Phases 2 and 3 started early. |
+| 30 | Phased plan | In progress | The rebuild delivered Learn, Practice and Internship ahead of the original phase order, as the owner requested. |
 | 31 | Token / change discipline | Followed | Changes limited to needed files; existing features kept working (all earlier tests still pass). |
 
 ## Next pending work (in order)
 
-1. Synthetic chart generator (Phase 3): reproducible seed script, answer keys flagged for SME review, only verified codes or synthetic IDs.
-2. Lesson player and specialty tests (Phase 2).
-3. Quality audit, provider query responses, virtual internship (Phase 4).
+1. Check every code in the chart generator against the official ICD-10-CM and CMS-HCC files (needs www.cms.gov and ftp.cdc.gov allowed; a new session picks up the new network setting) and add more conditions.
+2. Trainer side of the internship: review logs, give feedback, final evaluation.
+3. More lessons (oncology, injuries, ICD-10-PCS), assessments, quality audit.
 
 ## Open decisions for the owner
 

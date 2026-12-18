@@ -12,7 +12,7 @@ export function BodyMapNav({ systems }: { systems: Pick<BodySystem, "key" | "nam
   const sel = systems.find((s) => s.key === hover);
   return (
     <div className="grid md:grid-cols-[300px_1fr] gap-6 items-start">
-      <div className="rounded-3xl border border-line bg-panel shadow-card p-4" onMouseLeave={() => setHover(null)}>
+      <div data-pv-bodymap className="rounded-3xl border border-line bg-panel shadow-card p-4" onMouseLeave={() => setHover(null)}>
         <BodyMap active={hover} onPick={(k) => router.push(`/app/learn/body/${k}`)} />
         <p className="text-xs text-muted text-center mt-1">Tap an organ to open its system</p>
       </div>

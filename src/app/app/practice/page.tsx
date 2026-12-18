@@ -60,7 +60,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
           <nav aria-label="Show" className="inline-flex rounded-full bg-subtle p-1 text-sm">
             {([["all", "All"], ["new", "Not tried"], ["mine", "Mine"]] as const).map(([v, l]) => <Link key={v} href={qs({ show: v, page: 1 })} className={`h-8 px-3 rounded-full inline-flex items-center font-medium ${f.show === v ? "bg-panel shadow-card" : "text-muted"}`}>{l}</Link>)}
           </nav>
-          <form action={startPracticeAction} className="ml-auto">
+          <form action={startPracticeAction} className="ml-auto" data-case-code="random" data-kind={f.kind}>
             <input type="hidden" name="caseId" value="random" /><input type="hidden" name="kind" value={f.kind} /><input type="hidden" name="level" value={f.level} />
             <button className="h-10 px-5 rounded-full bg-iris text-white font-semibold inline-flex items-center gap-2 hover:bg-iris-600"><Shuffle size={16} />Give me a new chart</button>
           </form>
@@ -79,7 +79,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
                 </div>
                 <p className="text-sm font-medium">{r.encounter_type}</p>
                 <p className="text-xs text-muted">{r.specialty} · {r.patient_age}-year-old {r.patient_sex === "F" ? "woman" : "man"}{r.has_query_opportunity ? " · query opportunity" : ""}</p>
-                <form action={startPracticeAction} className="mt-auto pt-1">
+                <form action={startPracticeAction} className="mt-auto pt-1" data-case-code={r.case_code}>
                   <input type="hidden" name="caseId" value={r.id} /><input type="hidden" name="kind" value={f.kind} />
                   <button className={`w-full h-9 rounded-full text-sm font-semibold ${done ? "border border-line hover:bg-subtle" : "bg-iris text-white hover:bg-iris-600"}`}>{done ? "Review" : open ? "Continue" : "Code this chart"}</button>
                 </form>

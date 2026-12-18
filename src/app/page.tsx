@@ -1,160 +1,116 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, ClipboardCheck, FileText, GraduationCap, LineChart, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Briefcase, CheckCircle2, FileText, GraduationCap, Search } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { getBranding } from "@/lib/branding/service";
 import { BrandMark } from "@/components/brand/brand-mark";
-import { HeroDemo, CodeMarquee } from "@/components/landing/hero-demo";
-import { ICD10CM_DEMO } from "../../db/seed/demo-codes";
+import { BodyMapPicture } from "@/components/learn/body-picture";
+import { HeroDemo } from "@/components/landing/hero-demo";
+import { LIBRARY_SIZE } from "../../db/seed/chart-generator";
 
-export async function generateMetadata(): Promise<Metadata> { const b = await getBranding(); return { title: { absolute: `${b.appName}: Learn. Code. Audit. Excel.` } }; }
+export async function generateMetadata(): Promise<Metadata> { const b = await getBranding(); return { title: { absolute: `${b.appName}: learn, practise and intern in medical coding` } }; }
 
-const MODULES = [
-  { icon: GraduationCap, title: "Learn", body: "Pathways from anatomy and terminology to ICD-10-CM, HCC and E/M, with knowledge checks.", status: "Course catalogue now, lessons in Phase 2" },
-  { icon: FileText, title: "Code", body: "A three-panel workspace: the doctor's note, your selected codes, and search with instructional notes.", status: "Available" },
-  { icon: ShieldCheck, title: "Audit", body: "Automatic checks for Excludes1, missing additional codes, sequencing and laterality, then a score against the reference answer.", status: "Validation and scoring available" },
-  { icon: LineChart, title: "Excel", body: "Accuracy and productivity trends, simulated internships and verifiable certificates.", status: "Phases 5 to 7" },
+const STEPS = [
+  { icon: GraduationCap, colour: "bg-iris", title: "Learn", body: "Short visual lessons. Tap the heart, kidneys or knee on a diagram, learn each part and the conditions coders meet, then take a quick quiz.", points: ["7 clickable body systems", "Medical word building", "ICD-10-CM, HCC, E/M and surgery basics"] },
+  { icon: FileText, colour: "bg-mint", title: "Practise", body: "Code fictional charts in a real-style coding tool. Checks catch common mistakes and you see your score with the reasons when you submit.", points: [`${LIBRARY_SIZE.hcc.toLocaleString("en-US")} HCC charts`, `${LIBRARY_SIZE.em} E/M and ${LIBRARY_SIZE.surgery} surgery charts`, "Beginner, intermediate and advanced"] },
+  { icon: Briefcase, colour: "bg-highlight", title: "Intern", body: "A simulated internship: daily chart targets, an accuracy goal, attendance, a daily log and mentor feedback, in phases from training to production.", points: ["30, 60 or 90 day programmes", "90% accuracy target", "Clearly labelled as simulated"] },
 ];
 
 export default async function Landing() {
   const signedIn = !!(await getSession());
   const b = await getBranding();
   const name = b.appName;
-  const marquee = ICD10CM_DEMO.filter((c) => c.billable).slice(0, 28).map((c) => [c.code, c.desc.length > 42 ? c.desc.slice(0, 40) + "…" : c.desc] as [string, string]);
   return (
     <div className="min-h-full bg-bg">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/80 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur">
         <div className="max-w-6xl mx-auto h-16 px-6 flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-[16px]"><BrandMark logo={b.logoDataUrl} size={32} /><span>{name}</span></Link>
-          <nav className="hidden md:flex items-center gap-6 text-[13.5px] text-muted">
-            <a href="#modules" className="hover:text-ink">Platform</a>
-            <a href="#workflow" className="hover:text-ink">How it works</a>
-            <a href="#codes" className="hover:text-ink">Code sets</a>
-            <a href="#trust" className="hover:text-ink">Trust</a>
+          <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-[16px]"><BrandMark logo={b.logoDataUrl} size={34} /><span>{name}</span></Link>
+          <nav className="hidden md:flex items-center gap-6 text-sm text-muted">
+            <a href="#how" className="hover:text-ink">How it works</a>
+            <a href="#tool" className="hover:text-ink">Coding tool</a>
+            <a href="#honest" className="hover:text-ink">Good to know</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            {!signedIn && <Link href="/login" className="h-9 px-3 inline-flex items-center rounded-lg text-[13.5px] hover:bg-subtle">Sign in</Link>}
-            <Link href="/app" className="h-9 px-4 inline-flex items-center gap-1.5 rounded-lg bg-iris text-white text-[13.5px] font-medium shadow-card hover:bg-iris-600">{signedIn ? "Open workspace" : "Try the workspace"}<ArrowRight size={15} /></Link>
+            {!signedIn && <Link href="/login" className="h-10 px-4 inline-flex items-center rounded-full text-sm font-semibold hover:bg-subtle">Sign in</Link>}
+            <Link href="/app" className="h-10 px-5 inline-flex items-center gap-1.5 rounded-full bg-iris text-white text-sm font-semibold hover:bg-iris-600">{signedIn ? "Open my dashboard" : "Start learning"}<ArrowRight size={15} /></Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-0 [background-image:radial-gradient(circle_at_20%_10%,rgb(20_54_92/0.08),transparent_45%),radial-gradient(circle_at_85%_30%,rgb(11_122_112/0.08),transparent_40%)]" aria-hidden />
-          <div className="absolute inset-0 -z-0 opacity-[0.35] [background-image:linear-gradient(var(--surface-line)_1px,transparent_1px),linear-gradient(90deg,var(--surface-line)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" aria-hidden />
-          <div className="relative max-w-6xl mx-auto px-6 pt-16 pb-12 grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-muted shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-highlight" />ICD-10-CM · HCC · E/M · Surgery</p>
-              <h1 className="mt-5 text-[44px] leading-[1.05] font-semibold tracking-[-0.025em]">Learn to code charts<br />the way <span className="text-accent">production teams</span> do.</h1>
-              <p className="mt-5 text-[16px] leading-relaxed text-muted max-w-xl">{name} is a training workspace for medical coders. Read a fictional doctor&apos;s note, find the right codes, let the checks catch your mistakes, and see your accuracy the moment you submit.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/app" className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-iris text-white font-medium shadow-card hover:bg-iris-600">Start coding a chart <ArrowRight size={16} /></Link>
-                <Link href="/app/encoder" className="h-11 px-5 inline-flex items-center gap-2 rounded-lg border border-line bg-panel hover:bg-subtle"><Search size={16} />Look up a code</Link>
-              </div>
-              <p className="mt-5 text-[12px] text-muted">Fictional records only. Not affiliated with any encoder vendor. CPT® appears only under an AMA licence.</p>
+        <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-coral-50 text-[#B5452A] dark:text-highlight px-3 py-1 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-highlight" />For medical coding students and interns</p>
+            <h1 className="mt-5 text-[46px] leading-[1.04] font-extrabold tracking-[-0.03em]">Learn it. Practise it.<br /><span className="text-iris">Intern with it.</span></h1>
+            <p className="mt-5 text-[17px] leading-relaxed text-muted max-w-xl">{name} takes you from anatomy to production-style coding. Learn with pictures, practise on {(LIBRARY_SIZE.hcc + LIBRARY_SIZE.em + LIBRARY_SIZE.surgery).toLocaleString("en-US")} fictional charts, and work a simulated internship with daily targets.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/app/learn" className="h-12 px-6 inline-flex items-center gap-2 rounded-full bg-iris text-white font-semibold hover:bg-iris-600">Start the first lesson <ArrowRight size={16} /></Link>
+              <Link href="/app/practice" className="h-12 px-6 inline-flex items-center gap-2 rounded-full border border-line bg-panel font-semibold hover:bg-subtle">Code a chart</Link>
             </div>
-            <div id="hero-demo"><HeroDemo /></div>
+            <p className="mt-5 text-xs text-muted">Every patient and provider is fictional. Educational use only.</p>
           </div>
-          <div className="relative max-w-6xl mx-auto px-6 pb-10"><CodeMarquee codes={marquee} /></div>
-        </section>
-
-        <section id="modules" className="max-w-6xl mx-auto px-6 py-16">
-          <p className="text-[12px] font-medium text-accent">Platform</p>
-          <h2 className="mt-1 text-[28px] font-semibold tracking-tight">Learn. Code. Audit. Excel.</h2>
-          <p className="mt-2 text-muted max-w-2xl">One place to go from first lesson to production-style coding with feedback. Each card says honestly what works today.</p>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {MODULES.map(({ icon: Icon, title, body, status }) => (
-              <div key={title} className="rounded-xl border border-line bg-panel p-5 shadow-card hover:-translate-y-0.5 hover:shadow-pop transition-all duration-200">
-                <span className="h-9 w-9 rounded-lg bg-iris/10 text-accent grid place-items-center"><Icon size={18} /></span>
-                <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-1.5 text-[13.5px] text-muted leading-relaxed">{body}</p>
-                <p className={`mt-4 text-[11px] font-medium rounded-full inline-flex px-2 py-0.5 ${status === "Available" || status.startsWith("Validation") ? "bg-success/10 text-success-ink" : "bg-subtle text-muted"}`}>{status}</p>
-              </div>
-            ))}
+          <div className="relative rounded-[32px] border border-line bg-panel shadow-card p-6 grid grid-cols-[120px_1fr] gap-6 items-center">
+            <div className="pointer-events-none"><BodyMapPicture /></div>
+            <div>
+              <p className="text-xs font-semibold text-highlight uppercase tracking-wide">Visual learning</p>
+              <p className="mt-1 text-xl font-bold">Tap an organ. Learn the part. Find the code chapter.</p>
+              <ul className="mt-4 space-y-2 text-sm">
+                {[["Heart", "I00-I99 circulatory"], ["Kidneys", "N00-N99 genitourinary"], ["Lungs", "J00-J99 respiratory"], ["Pancreas", "E00-E89 endocrine"]].map(([o, c]) => (
+                  <li key={o} className="flex items-center gap-2"><span className="h-6 px-2 rounded-full bg-iris-50 text-iris dark:bg-subtle dark:text-ink text-xs font-semibold inline-flex items-center">{o}</span><span className="text-muted">{c}</span></li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
-        <section id="workflow" className="border-y border-line bg-panel">
+        <section id="how" className="bg-panel border-y border-line">
           <div className="max-w-6xl mx-auto px-6 py-16">
-            <p className="text-[12px] font-medium text-accent">How it works</p>
-            <h2 className="mt-1 text-[28px] font-semibold tracking-tight">From note to score in four steps</h2>
-            <div className="mt-8 rounded-2xl border border-line bg-bg p-3 shadow-card">
-              <div className="grid md:grid-cols-[1.1fr_1fr_1fr] gap-3 text-[12.5px]">
-                <div className="rounded-xl bg-panel border border-line p-4">
-                  <p className="text-[11px] font-semibold text-muted mb-2">DOCTOR&apos;S NOTE</p>
-                  <p className="text-[10px] text-warning-ink mb-2">Fictional medical record — educational use only.</p>
-                  <p className="text-muted">ASSESSMENT AND PLAN</p>
-                  <p className="mt-1"><mark className="bg-iris/15 text-ink rounded px-0.5">Type 2 diabetes mellitus with diabetic chronic kidney disease</mark>, improving control.</p>
-                  <p className="mt-1"><mark className="bg-iris/15 text-ink rounded px-0.5">Chronic kidney disease stage 3b</mark>, stable.</p>
-                  <p className="mt-1">Hypertension, at goal on lisinopril.</p>
+            <h2 className="text-[30px] font-extrabold tracking-tight">Three steps, one place</h2>
+            <p className="mt-2 text-muted max-w-2xl">The same path coding programmes follow: study the basics, code a lot of charts with feedback, then work to production targets.</p>
+            <div className="mt-8 grid md:grid-cols-3 gap-5">
+              {STEPS.map(({ icon: Icon, colour, title, body, points }, i) => (
+                <div key={title} className="rounded-3xl border border-line bg-bg p-6">
+                  <div className="flex items-center gap-3"><span className={`h-11 w-11 rounded-2xl ${colour} text-white grid place-items-center`}><Icon size={20} /></span><span className="text-xs font-bold text-muted">STEP {i + 1}</span></div>
+                  <h3 className="mt-4 text-xl font-bold">{title}</h3>
+                  <p className="mt-2 text-sm text-muted leading-relaxed">{body}</p>
+                  <ul className="mt-4 space-y-1.5 text-sm">{points.map((p) => <li key={p} className="flex gap-2"><CheckCircle2 size={16} className="text-mint shrink-0 mt-0.5" />{p}</li>)}</ul>
                 </div>
-                <div className="rounded-xl bg-panel border border-line p-4">
-                  <p className="text-[11px] font-semibold text-muted mb-2">SELECTED CODES</p>
-                  {[["E11.22", "Primary"], ["I12.9", ""], ["N18.32", ""], ["Z79.4", ""]].map(([c, t], i) => (
-                    <p key={c} className="flex items-center gap-2 py-1.5 border-b border-line last:border-0"><span className="text-muted w-3">{i + 1}</span><span className="font-mono font-semibold">{c}</span>{t && <span className="text-[10px] rounded-full bg-iris text-white px-1.5">{t}</span>}</p>
-                  ))}
-                </div>
-                <div className="rounded-xl bg-panel border border-line p-4 space-y-2">
-                  <p className="text-[11px] font-semibold text-muted">CHECKS AND RESULT</p>
-                  <p className="rounded-lg bg-error/10 text-error-ink px-2 py-1.5">I10 with CKD: use I12.- instead.</p>
-                  <p className="rounded-lg bg-iris/10 text-accent px-2 py-1.5">E11.22: use additional code for CKD stage.</p>
-                  <p className="rounded-lg bg-success/10 text-success-ink px-2 py-1.5 font-medium">Preliminary accuracy 100%</p>
-                </div>
-              </div>
-            </div>
-            <ol className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                ["Open a chart", "Pick a fictional HCC, E/M or surgery case from My charts or a project."],
-                ["Find the codes", "Search by words or code, or review keyword-based AI suggestions and accept the ones you agree with."],
-                ["Validate", "Checks flag Excludes1 conflicts, missing additional codes, sequencing and laterality."],
-                ["Submit and learn", "See which codes were correct, missed or unsupported, with the rationale for each."],
-              ].map(([t, b], i) => (
-                <li key={t}><span className="font-mono text-[12px] text-accent">0{i + 1}</span><h3 className="mt-1 font-semibold">{t}</h3><p className="mt-1 text-[13.5px] text-muted leading-relaxed">{b}</p></li>
               ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="codes" className="max-w-6xl mx-auto px-6 py-16">
-          <p className="text-[12px] font-medium text-accent">Code sets</p>
-          <h2 className="mt-1 text-[28px] font-semibold tracking-tight">Diagnoses and procedures, handled properly</h2>
-          <div className="mt-8 grid md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-line bg-panel p-6 shadow-card">
-              <p className="flex items-center gap-2"><BookOpen size={16} className="text-accent" /><span className="font-semibold">ICD-10-CM diagnosis codes</span></p>
-              <p className="mt-2 text-[13.5px] text-muted leading-relaxed">Published by CDC/NCHS and free to use. {name} shows the hierarchy, Excludes and “use additional code” notes, and checks the release date against the date of service.</p>
-              <p className="mt-4 font-mono text-[13px] rounded-lg bg-subtle px-3 py-2">E11.22 · Type 2 diabetes mellitus with diabetic chronic kidney disease</p>
-              <p className="mt-3 text-[11px] text-muted">Now: demo subset of about 80 codes. Full official files: Phase 3.</p>
-            </div>
-            <div className="rounded-xl border border-line bg-panel p-6 shadow-card">
-              <p className="flex items-center gap-2"><ClipboardCheck size={16} className="text-royal" /><span className="font-semibold">CPT® procedure codes</span></p>
-              <p className="mt-2 text-[13.5px] text-muted leading-relaxed">CPT® is owned by the American Medical Association and needs a licence. Until the platform has one, procedure practice uses clearly labelled synthetic IDs that teach the same skills: bundling, modifiers and laterality.</p>
-              <p className="mt-4 font-mono text-[13px] rounded-lg bg-subtle px-3 py-2">SYN-P1201 · Laparoscopic removal of gallbladder <span className="text-royal">(synthetic)</span></p>
-              <p className="mt-3 text-[11px] text-muted">Real CPT® content only after an AMA licence is in place.</p>
             </div>
           </div>
         </section>
 
-        <section id="trust" className="max-w-6xl mx-auto px-6 pb-16">
-          <div className="rounded-2xl bg-iris text-white p-8 md:p-10 grid md:grid-cols-[1.3fr_1fr] gap-8 items-center">
+        <section id="tool" className="max-w-6xl mx-auto px-6 py-16 grid lg:grid-cols-[1fr_1.1fr] gap-10 items-center">
+          <div>
+            <h2 className="text-[30px] font-extrabold tracking-tight">A coding tool you can try right now</h2>
+            <p className="mt-3 text-muted leading-relaxed">Search diagnosis codes by words or by code, read the instructional notes, and see how Excludes1 and “use additional code” rules work. Inside the app the same search sits next to each chart.</p>
+            <Link href="/app/encoder" className="mt-6 h-11 px-5 inline-flex items-center gap-2 rounded-full border border-line bg-panel font-semibold hover:bg-subtle"><Search size={16} />Open code lookup</Link>
+            <p className="mt-4 text-xs text-muted">Procedure practice uses labelled synthetic IDs (SYN-P…) because CPT® content needs an AMA licence.</p>
+          </div>
+          <div id="hero-demo"><HeroDemo /></div>
+        </section>
+
+        <section id="honest" className="max-w-6xl mx-auto px-6 pb-16">
+          <div className="rounded-[32px] bg-iris text-white p-8 md:p-10 grid md:grid-cols-[1.2fr_1fr] gap-8 items-center">
             <div>
-              <h2 className="text-[24px] font-semibold tracking-tight">Ready to code your first chart?</h2>
-              <p className="mt-2 text-white/70 text-[14px] leading-relaxed">Nine fictional practice charts are waiting: three HCC, three E/M and three surgery, from beginner to advanced.</p>
-              <Link href="/app" className="mt-5 h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-white text-iris font-medium hover:bg-white/90">Open the workspace <ArrowRight size={16} /></Link>
+              <h2 className="text-[26px] font-extrabold tracking-tight">Ready when you are</h2>
+              <p className="mt-2 text-white/75 leading-relaxed">Start with the heart, then code your first HCC chart. It takes about ten minutes.</p>
+              <Link href="/app" className="mt-5 h-11 px-6 inline-flex items-center gap-2 rounded-full bg-white text-iris font-semibold hover:bg-white/90">Open {name} <ArrowRight size={16} /></Link>
             </div>
-            <ul className="space-y-2 text-[13px] text-white/75">
-              <li>• Every record is fictional and labelled for educational use only.</li>
-              <li>• AI suggestions need your review; they are never accepted automatically.</li>
-              <li>• Answer keys stay on the server and are never sent to your browser.</li>
-              <li>• {name} has not had a HIPAA assessment and holds no real patient data.</li>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li>• All charts, patients and providers are fictional and labelled for educational use only.</li>
+              <li>• The internship is simulated: it is not employment or hospital experience, and it is not accredited.</li>
+              <li>• Certificates from this platform are not professional coding certifications.</li>
+              <li>• AI hints need your review. Answer keys stay on the server.</li>
+              <li>• This platform has not had a HIPAA compliance assessment and holds no real patient data.</li>
             </ul>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-line">
-        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 text-[12px] text-muted">
-          <span>© 2026 {b.companyName ?? name}. {b.tagline}</span>
+        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap gap-4 text-xs text-muted">
+          <span>© 2026 {b.companyName ?? name}.</span>
           <span className="ml-auto">ICD-10-CM: CDC/NCHS, public domain. CPT® is a registered trademark of the American Medical Association.</span>
         </div>
       </footer>

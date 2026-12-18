@@ -1,4 +1,5 @@
 import "server-only";
+import { inOrder } from "@/lib/db/in-order";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { recordAudit, type DbContext } from "@/lib/db/pool";
@@ -33,16 +34,16 @@ export async function internshipOverview(c: PoolClient, userId: string) {
      where e.intern_id = $1 and e.phase not in ('completed','withdrawn') order by e.created_at desc limit 1`, [userId])).rows[0] ?? null;
   if (!e) return { programs, enrollment: null };
   const start = new Date(e.starts_on); const end = new Date(e.ends_on);
-  const [work, today, logs, att] = await Promise.all([
-    c.query(`select count(*) filter (where a.status = any($3))::int done, count(*) filter (where a.status = any($4))::int open,
+  const [work, today, logs, att] = await inOrder([
+    () => c.query(`select count(*) filter (where a.status = any($3))::int done, count(*) filter (where a.status = any($4))::int open,
                round(avg((select (s.auto_score->>'accuracyPct')::numeric from coding_submissions s where s.allocation_id = a.id and s.state = 'submitted' order by s.attempt_no desc limit 1)))::int accuracy
              from case_allocations a where a.assigned_to = $1 and a.created_at >= $2::date`, [userId, e.starts_on, DONE, OPEN]),
-    c.query(`select a.id, a.status, m.case_code, m.project_kind, m.encounter_type, m.difficulty,
+    () => c.query(`select a.id, a.status, m.case_code, m.project_kind, m.encounter_type, m.difficulty,
                (select (s.auto_score->>'accuracyPct')::numeric from coding_submissions s where s.allocation_id = a.id and s.state = 'submitted' order by s.attempt_no desc limit 1) score
              from case_allocations a join medical_cases m on m.id = a.case_id
              where a.assigned_to = $1 and a.assigned_at::date = current_date order by a.assigned_at`, [userId]),
-    c.query(`select day, summary, mentor_feedback from internship_daily_logs where enrollment_id = $1 order by day desc limit 10`, [e.id]),
-    c.query(`select count(*) filter (where status = 'present')::int present, count(*)::int days from internship_attendance where enrollment_id = $1`, [e.id]),
+    () => c.query(`select day, summary, mentor_feedback from internship_daily_logs where enrollment_id = $1 order by day desc limit 10`, [e.id]),
+    () => c.query(`select count(*) filter (where status = 'present')::int present, count(*)::int days from internship_attendance where enrollment_id = $1`, [e.id]),
   ]);
   const p = phaseFor(start, end);
   const target = Math.max(1, Math.ceil(Number(e.min_cases) / Number(e.duration_days)));

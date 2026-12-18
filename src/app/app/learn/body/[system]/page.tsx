@@ -24,7 +24,7 @@ export default async function SystemPage({ params }: { params: Promise<{ system:
         </div>
         <span className="rounded-full bg-panel border border-line px-3 py-1.5 text-sm"><b>ICD-10-CM {s.chapter.range}</b> · {s.chapter.title}</span>
       </div>
-      <SystemExplorer system={s} />
+      <div data-pv-explorer={s.key}><SystemExplorer system={s} /></div>
       <div className="grid md:grid-cols-2 gap-5">
         <section className="rounded-3xl border border-line bg-panel shadow-card p-5">
           <h2 className="font-bold text-lg">Word parts</h2>

@@ -66,7 +66,7 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
-            <form action={startPracticeAction} className="mt-auto pt-5"><input type="hidden" name="caseId" value="random" /><input type="hidden" name="kind" value="hcc" /><input type="hidden" name="level" value="all" />
+            <form action={startPracticeAction} className="mt-auto pt-5" data-case-code="random" data-kind="hcc"><input type="hidden" name="caseId" value="random" /><input type="hidden" name="kind" value="hcc" /><input type="hidden" name="level" value="all" />
               <button className="h-11 px-5 rounded-full bg-iris text-white font-bold inline-flex items-center gap-2 hover:bg-iris-600"><Shuffle size={15} />Random HCC chart</button></form>
           </section>
         )}

@@ -2,6 +2,19 @@
 
 Only results of commands that were actually executed are recorded here.
 
+## Run of 2026-12-18 (rebuild: Learn, Practice, Internship)
+
+| Suite | Command | Result |
+|---|---|---|
+| Type check | `npx tsc --noEmit` | No errors |
+| Production build | `npx next build` | Compiled successfully |
+| Unit + integration | `npx vitest run tests/unit tests/integration` | **138 passed of 138** (12 files) |
+| HTTP smoke | `MCQ_BASE_URL=http://localhost:3100 npx vitest run tests/http` | First full run: **38 of 41 passed**. 3 failures fixed (landing page lost its `hero-demo` mount; the "Day N of 30" check did not allow React's text separators; the project page check used a coder, who no longer has Projects). Those 3 re-run: **3 of 3 passed**. |
+
+New tests: `tests/unit/chart-generator.test.ts` (6: library sizes, reproducible output, only known billable codes and RT/LT modifiers, exclusion rules, fictional labels, all levels present) and `tests/integration/learn-practice-internship.test.ts` (12: students limited to beginner charts, level filter, opening a chart reuses one self-assigned allocation, random chart, phase timeline, enrol once and no charts in onboarding, today's target handed out once in training, daily log marks attendance, questions sent without answers and the answer table unreadable for learners, grading keeps the best score, invalid ids rejected). HTTP smoke rewritten for the new pages (learn, body explorer, lesson without answers, practice, internship, Team hidden from students).
+
+Manual check (Playwright, screenshots viewed): Home, Learn, body explorer (clicked left ventricle and left kidney), lesson and quiz, Practice, Internship, landing, sign-in. No page errors. The static preview was also clicked through: body map to urinary system, lesson quiz graded, Practice "Code this chart" opened HCC-1001 in the coding tool, "Give me a new chart" opened a surgery chart.
+
 ## Run of 2026-12-17 (specialty layout and Assign charts)
 
 Environment: Linux container, Node 22, Postgres 16 (`medcodeiq_test`, rebuilt from migrations and seed before each run), Next.js 16.5.1 production build.

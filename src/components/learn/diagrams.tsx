@@ -41,7 +41,7 @@ export function HeartDiagram(p: DiagramProps) {
       <Part {...p} id="coronary" label="Coronary arteries" at={[300, 270]}>
         <path d="M205 160c40 20 70 60 85 110M200 165c-30 30-50 80-55 130" fill="none" stroke="#B3261E" strokeWidth="4" strokeLinecap="round" />
       </Part>
-      <text x="20" y="350" fontSize="11" fill="#5B5E76">Blue: oxygen-poor blood · Red: oxygen-rich blood · Schematic, not to scale</text>
+      <text x="20" y="350" fontSize="9" fill="#5B5E76">Blue: oxygen-poor · Red: oxygen-rich · Schematic, not to scale</text>
     </svg>
   );
 }
@@ -56,7 +56,7 @@ export function LungsDiagram(p: DiagramProps) {
       <Part {...p} id="bronchi" label="Bronchi" at={[200, 140]}><path d="M195 118c-15 20-35 30-60 40M205 118c15 20 35 30 60 40M150 154l-15 25M250 154l15 25" fill="none" stroke="#E3A774" strokeWidth="9" strokeLinecap="round" /></Part>
       <Part {...p} id="alveoli" label="Alveoli" at={[345, 60]}><g fill="#FFC2C6" {...S}><circle cx="320" cy="50" r="10" /><circle cx="338" cy="40" r="10" /><circle cx="340" cy="60" r="10" /><circle cx="322" cy="70" r="10" /></g><path d="M300 75l-25 60" stroke="#5B5E76" strokeDasharray="3 3" /></Part>
       <Part {...p} id="diaphragm" label="Diaphragm" at={[200, 320]}><path d="M40 320c50-45 110-55 160-20 50-35 110-25 160 20v10H40z" fill="#E5A3A3" {...S} /></Part>
-      <text x="20" y="352" fontSize="11" fill="#5B5E76">Right lung: 3 lobes · Left lung: 2 lobes · Schematic, not to scale</text>
+      <text x="20" y="352" fontSize="9" fill="#5B5E76">Right lung: 3 lobes · Left lung: 2 lobes · Schematic, not to scale</text>
     </svg>
   );
 }
@@ -72,7 +72,7 @@ export function UrinaryDiagram(p: DiagramProps) {
       <Part {...p} id="bladder" label="Bladder" at={[200, 295]}><path d="M160 275c0-25 80-25 80 0 0 35-15 50-40 50s-40-15-40-50z" fill="#F0C75E" {...S} /></Part>
       <Part {...p} id="urethra" label="Urethra" at={[225, 345]}><path d="M200 325v30" stroke="#E2B45A" strokeWidth="7" strokeLinecap="round" /></Part>
       <g opacity=".35"><path d="M195 20v240" stroke="#E5484D" strokeWidth="9" /><path d="M207 20v240" stroke="#6C8EEF" strokeWidth="9" /></g>
-      <text x="20" y="20" fontSize="11" fill="#5B5E76">Faint red and blue: aorta and vena cava, for orientation</text>
+      <text x="20" y="20" fontSize="9" fill="#5B5E76">Faint red and blue: aorta and vena cava (orientation)</text>
     </svg>
   );
 }
@@ -88,7 +88,7 @@ export function DigestiveDiagram(p: DiagramProps) {
       <Part {...p} id="large" label="Large intestine" at={[330, 250]}><path d="M110 340V230c0-10 8-15 18-15h150c10 0 18 5 18 15v110" fill="none" stroke="#C97B5A" strokeWidth="22" strokeLinejoin="round" /></Part>
       <Part {...p} id="small" label="Small intestine" at={[200, 285]}><path d="M140 245c40 0 90 0 120 10-40 10-100 5-120 20 40 10 100 5 120 20-40 10-90 5-120 20 30 10 80 10 110 15" fill="none" stroke="#F0B8A0" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /></Part>
       <Part {...p} id="appendix" label="Appendix" at={[95, 360]}><path d="M110 345c-5 15-12 18-18 18" stroke="#C97B5A" strokeWidth="7" strokeLinecap="round" fill="none" /></Part>
-      <text x="230" y="372" fontSize="11" fill="#5B5E76">Schematic, not to scale</text>
+      <text x="230" y="372" fontSize="9" fill="#5B5E76">Schematic, not to scale</text>
     </svg>
   );
 }
@@ -116,7 +116,7 @@ export function KneeDiagram(p: DiagramProps) {
       <Part {...p} id="acl" label="Anterior cruciate ligament" at={[195, 205]}><path d="M175 180l35 45" stroke="#E5484D" strokeWidth="8" strokeLinecap="round" /></Part>
       <Part {...p} id="tibia" label="Tibia" at={[200, 330]}><path d="M105 225c40-8 130-8 170 0 0 20-25 30-40 40v125h-80V265c-20-10-50-20-50-40z" fill="#F4EBDD" {...S} /></Part>
       <Part {...p} id="fibula" label="Fibula" at={[285, 320]}><path d="M262 250h22v140h-22z" fill="#EFE3CF" {...S} /></Part>
-      <text x="16" y="392" fontSize="11" fill="#5B5E76">Right knee seen from the front, schematic</text>
+      <text x="16" y="392" fontSize="9" fill="#5B5E76">Right knee seen from the front, schematic</text>
     </svg>
   );
 }

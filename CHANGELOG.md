@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — Rebuilt from scratch for students
+- Old screens removed (kept on branch `archive/previous-ui`). New top menu: Home, Learn, Practice, Internship, Code lookup, and Team for trainers.
+- Learn: 7 clickable body-system diagrams with a "Find the part" quiz; 16 visual lessons with quizzes graded on the server (migration 0008 `grade_lesson`).
+- Practice: 1,000 HCC, 400 E/M and 400 surgery fictional charts from a reproducible generator, filters by level, "Give me a new chart".
+- Simulated internship: 30/60/90-day programmes, phases, daily chart target, accuracy, attendance, daily log, demo mentor feedback.
+- New look: cobalt and coral, new logo, new landing and sign-in pages.
+- Queries that ran in parallel on one database connection now run in order (`inOrder`), ahead of pg 9.
+
 ## 2026-12-17 — Specialty-first layout and chart assignment
 - New Specialties area: HCC Risk Adjustment, E/M Coding, Surgery Coding open; 11 more listed as being prepared. Each has Learn, Practice charts, Test and My scores tabs with live data.
 - New Assign charts page (trainers, team leaders, admins): pick specialty, charts, people or a whole batch, hand-out mode, due date, AI mode and priority. Notifies each person and writes the audit trail. Students receive beginner charts only.
