@@ -1,11 +1,12 @@
 /* Learning path content. Original educational text written for this platform; it summarises general coding concepts
  * and is not a copy of any official manual or course. Official guidelines and code books remain the authority. */
 import { SYSTEMS } from "./anatomy";
+import { CONCEPT_UNITS, INTERVIEW_UNIT, type ChartSample } from "./concepts";
 
-export interface Card { title: string; body: string; diagram?: string; tip?: string }
+export interface Card { title: string; body: string; diagram?: string; tip?: string; chart?: ChartSample }
 export interface Check { prompt: string; choices: string[]; answer: number; explanation: string }
 export interface Lesson { slug: string; title: string; minutes: number; objectives: string[]; cards: Card[]; checks: Check[] }
-export interface Unit { key: string; course: string; title: string; blurb: string; color: string; icon: string; lessons: Lesson[] }
+export interface Unit { key: string; course: string; title: string; blurb: string; color: string; icon: string; lessons: Lesson[]; area?: "learn" | "interview" }
 
 /* Body-system lessons are built from the anatomy content so the diagrams and quiz always match. */
 const systemLessons: Lesson[] = SYSTEMS.map((s, i) => {
@@ -29,7 +30,7 @@ const systemLessons: Lesson[] = SYSTEMS.map((s, i) => {
   };
 });
 
-export const UNITS: Unit[] = [
+const CORE_UNITS: Unit[] = [
   {
     key: "systems", course: "anatomy-physiology", title: "Body systems", color: "#E5484D", icon: "HeartPulse",
     blurb: "See each system as a clickable diagram, learn its parts and the conditions coders meet.",
@@ -187,6 +188,11 @@ export const UNITS: Unit[] = [
     ],
   },
 ];
+
+/* Order on the Learn page: basics first, then coding on charts, then specialties, then terminology. */
+const order = ["systems", "terms", "icd", "icdchart", "cpt", "hcc", "em", "surgery", "vocab"];
+export const UNITS: Unit[] = [...[...CORE_UNITS, ...CONCEPT_UNITS].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)), { ...INTERVIEW_UNIT, area: "interview" }];
+export const LEARN_UNITS = UNITS.filter((u) => u.area !== "interview");
 
 export function findLesson(unitKey: string, slug: string) {
   const u = UNITS.find((x) => x.key === unitKey);

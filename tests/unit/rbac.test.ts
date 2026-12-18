@@ -45,13 +45,13 @@ describe("RBAC catalogue", () => {
 });
 
 describe("navigation", () => {
-  it("has a short top menu (Home, Learn, Practice, Internship, Code lookup, Team) with valid permissions and unique links", () => {
-    expect(NAV.filter((m) => m.place === "top").map((m) => m.label)).toEqual(["Home", "Learn", "Practice", "Internship", "Code lookup", "Team"]);
+  it("has a short top menu (Home, Learn, Practice, Internship, Interview prep, Code lookup, Team) with valid permissions and unique links", () => {
+    expect(NAV.filter((m) => m.place === "top").map((m) => m.label)).toEqual(["Home", "Learn", "Practice", "Internship", "Interview prep", "Code lookup", "Team"]);
     for (const m of NAV) for (const p of m.anyOf) expect(PERMISSIONS).toHaveProperty(p);
     expect(new Set(NAV.map((m) => m.href)).size).toBe(NAV.length);
   });
-  it("a student sees Home, Learn, Practice, Internship and Code lookup, but not Team", () => {
-    expect(NAV.filter((m) => m.place === "top" && m.anyOf.some((p) => can(["student"], p))).map((m) => m.key)).toEqual(["home", "learn", "practice", "internship", "encoder"]);
+  it("a student sees Home, Learn, Practice, Internship, Interview prep and Code lookup, but not Team", () => {
+    expect(NAV.filter((m) => m.place === "top" && m.anyOf.some((p) => can(["student"], p))).map((m) => m.key)).toEqual(["home", "learn", "practice", "internship", "interview", "encoder"]);
   });
   it("every role can reach the overview dashboard", () => {
     for (const r of Object.keys(ROLES)) expect(can([r], "dashboard.view"), r).toBe(true);

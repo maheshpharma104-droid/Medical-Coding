@@ -2,6 +2,19 @@
 
 Only results of commands that were actually executed are recorded here.
 
+## Run of 2026-12-18, later (concept lessons, terminology, interview prep, assign fixes)
+
+| Suite | Command | Result |
+|---|---|---|
+| Type check | `npx tsc --noEmit` | No errors |
+| Production build | `npx next build` | Compiled successfully |
+| Unit + integration | `npx vitest run tests/unit tests/integration` | First run 142 of 143: the catalogue test expected 20 course tracks (now 21 with Career Readiness). Test updated; re-run 5 of 5. |
+| HTTP smoke | `MCQ_BASE_URL=http://localhost:3100 npx vitest run tests/http` | First run 47 of 48: the new concept-lesson check looked for a label that is drawn in the browser, not in the server HTML. Check changed to the chart data; re-run 1 of 1 passed. |
+
+New: `tests/unit/learning-content.test.ts` (5: unique lessons and valid quiz answers; every chart highlight exists in its chart; walkthrough codes only from the demo ICD-10-CM subset or synthetic IDs, no 5-digit CPT codes; interview tests kept out of Learn; glossary and question bank sizes). HTTP: concept lessons, glossary, interview page (practice-only wording, mock test hides answers).
+
+Manual check (Playwright): in the app a team leader filtered beginner HCC charts, searched, assigned one to the intern ("1 assigned"). In the preview: assigned 2 E/M charts and opened one in the coding tool, "Get today's charts" listed 3 charts, glossary flashcards, interview answers and mock-test link, chart walkthrough highlights. No page errors.
+
 ## Run of 2026-12-18 (rebuild: Learn, Practice, Internship)
 
 | Suite | Command | Result |

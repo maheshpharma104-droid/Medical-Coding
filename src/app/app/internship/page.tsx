@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Briefcase, CalendarCheck, Target, Gauge, ClipboardList, Info } from "lucide-react";
 import { requireAnyPermission, dbContext, hasPermission } from "@/lib/auth/session";
 import { withContext } from "@/lib/db/pool";
@@ -58,7 +59,7 @@ export default async function InternshipPage({ searchParams }: { searchParams: P
                 <p className="text-3xl font-extrabold mt-1">Day {e.day} of {e.total}</p>
                 <p className="mt-1 opacity-90">Phase: <b>{e.phase.label}</b>. {e.phase.what}</p>
               </div>
-              <form action={todaysChartsAction}><button className="h-12 px-6 rounded-full bg-white text-iris font-bold hover:bg-iris-50">Get today's charts</button></form>
+              <form action={todaysChartsAction} data-pv-today={e.target}><button className="h-12 px-6 rounded-full bg-white text-iris font-bold hover:bg-iris-50">Get today's charts</button></form>
             </div>
             <ol className="mt-6 grid grid-cols-6 gap-1.5" aria-label="Internship phases">
               {PHASES.map((p) => {
@@ -66,6 +67,7 @@ export default async function InternshipPage({ searchParams }: { searchParams: P
                 return <li key={p.key} className="text-center"><div className={`h-2 rounded-full ${i < idx ? "bg-white" : i === idx ? "bg-highlight" : "bg-white/25"}`} /><p className={`mt-1.5 text-[11px] ${i === idx ? "font-bold" : "opacity-80"}`}>{p.label}</p></li>;
               })}
             </ol>
+            <Link href="/app/interview" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 px-4 h-10 text-sm font-semibold">Next stage after the internship: Interview preparation <ArrowRight size={15} /></Link>
           </section>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -84,7 +86,7 @@ export default async function InternshipPage({ searchParams }: { searchParams: P
           </div>
 
           <div className="grid lg:grid-cols-[1.3fr_1fr] gap-5 items-start">
-            <section className="rounded-3xl border border-line bg-panel shadow-card">
+            <section className="rounded-3xl border border-line bg-panel shadow-card" data-pv-today-list>
               <h2 className="font-extrabold text-lg p-5 pb-3">Today's charts</h2>
               {e.today.length === 0 ? <p className="px-5 pb-6 text-muted">No charts yet today. Press <b>Get today's charts</b>.</p> : (
                 <ul className="divide-y divide-line">

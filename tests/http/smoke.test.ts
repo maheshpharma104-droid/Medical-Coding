@@ -60,7 +60,7 @@ describe("unauthenticated access", () => {
 });
 
 describe("authenticated pages", () => {
-  for (const path of ["/app", "/app/learn", "/app/learn/body", "/app/learn/body/cardiovascular", "/app/learn/systems/cardiovascular", "/app/learn/hcc/meat", "/app/practice", "/app/practice?kind=em&level=beginner", "/app/internship", "/app/notifications", "/app/settings", "/app/encoder", "/app/worklist"]) {
+  for (const path of ["/app", "/app/learn", "/app/learn/body", "/app/learn/body/cardiovascular", "/app/learn/systems/cardiovascular", "/app/learn/hcc/meat", "/app/learn/icdchart/combination-codes", "/app/learn/cpt/surgical-package", "/app/learn/glossary", "/app/interview", "/app/learn/interview/diagnosis-round", "/app/practice", "/app/practice?kind=em&level=beginner", "/app/internship", "/app/notifications", "/app/settings", "/app/encoder", "/app/worklist"]) {
     it(`student can load ${path}`, async () => { expect((await get(path, "student")).status).toBe(200); });
   }
   it("home greets the learner and shows the demo label", async () => {
@@ -87,6 +87,19 @@ describe("authenticated pages", () => {
     expect(html).not.toContain("chole (bile) + cyst (sac)");
     expect(html).not.toMatch(/"answer(_index)?":/);
     expect((await get("/app/learn/terms/no-such-lesson", "student")).status).toBe(404);
+  });
+  it("concept lessons show a fictional sample chart with synthetic procedure IDs", async () => {
+    const html = await (await get("/app/learn/cpt/surgical-package", "student")).text();
+    expect(html).toContain("Lena Ford (fictional)"); // chart data for the walkthrough card
+    expect(html).toContain("SYN-P1202");
+  });
+  it("interview preparation is labelled practice only and lists the mock tests", async () => {
+    const html = (await (await get("/app/interview", "student")).text()).replace(/<!-- -->/g, "");
+    expect(html).toContain("does not guarantee a job");
+    expect(html).toContain("Mock test: diagnosis coding round");
+    const t = await (await get("/app/learn/interview/diagnosis-round", "student")).text();
+    expect(t).toContain("How many characters can an ICD-10-CM code have?");
+    expect(t).not.toContain("ICD-10-CM codes have 3 to 7 characters.");
   });
   it("practice lists fictional charts by specialty", async () => {
     const html = await (await get("/app/practice", "coder")).text();

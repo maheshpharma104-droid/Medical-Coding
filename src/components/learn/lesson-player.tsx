@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Lightbulb, Trophy } from 
 import type { Card } from "@/content/lessons";
 import { SYSTEMS } from "@/content/anatomy";
 import { SYSTEM_DIAGRAMS } from "./diagrams";
+import { ChartWalkthrough } from "./chart-walkthrough";
 
 interface CheckQ { id: string; prompt: string; choices: string[] }
 export interface Result { checkId: string; chosen: number; correct: number; isCorrect: boolean; explanation: string }
@@ -78,7 +79,7 @@ export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lesso
   });
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className={`mx-auto ${cards.some((c) => c.chart) ? "max-w-5xl" : "max-w-3xl"}`}>
       <div className="flex items-center gap-3 mb-4">
         <div className="flex-1 h-2.5 rounded-full bg-subtle overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step + 1} aria-label="Lesson progress">
           <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${((step + (results ? 1 : 0)) / total) * 100}%`, background: unitColor }} />
@@ -94,6 +95,7 @@ export function LessonPlayer({ title, unitTitle, unitColor, cards, checks, lesso
           <h2 className="text-xl font-bold">{card.title}</h2>
           <div className="mt-3 text-[16px] leading-relaxed"><Rich text={card.body} /></div>
           {card.diagram && <div className="mt-5"><Visual name={card.diagram} /></div>}
+          {card.chart && <div className="mt-5"><ChartWalkthrough chart={card.chart} /></div>}
           {card.tip && <p className="mt-5 rounded-2xl bg-coral-50 dark:bg-subtle px-4 py-3 text-sm flex gap-2"><Lightbulb size={18} className="text-highlight shrink-0" />{card.tip}</p>}
         </article>
       )}

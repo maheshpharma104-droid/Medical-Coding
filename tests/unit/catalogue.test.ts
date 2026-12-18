@@ -16,8 +16,8 @@ describe("seed catalogue content rules", () => {
   it("every release cites a source and an effective date", () => {
     for (const r of RELEASE_REGISTRY) { expect(r.source.length).toBeGreaterThan(5); expect(r.effective).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
   });
-  it("covers the 20 learning tracks and 12 error categories", () => {
-    expect(COURSE_TRACKS).toHaveLength(20);
+  it("covers the 20 learning tracks plus career readiness, and 12 error categories", () => {
+    expect(COURSE_TRACKS).toHaveLength(21);
     expect(ERROR_CATEGORIES).toHaveLength(12);
   });
 });

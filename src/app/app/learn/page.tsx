@@ -5,6 +5,7 @@ import { requireAnyPermission, dbContext } from "@/lib/auth/session";
 import { withContext } from "@/lib/db/pool";
 import { learningPath } from "@/lib/services/learning";
 import { ICONS } from "@/components/shell/icons";
+import { BookA } from "lucide-react";
 import { BodyMapPicture } from "@/components/learn/body-picture";
 
 export const metadata: Metadata = { title: "Learn" };
@@ -61,6 +62,14 @@ export default async function LearnPage() {
                   </Link>
                 </li>
               ))}
+              {u.key === "vocab" && (
+                <li>
+                  <Link href="/app/learn/glossary" className="group h-full flex items-center gap-3 rounded-2xl border-2 border-dashed p-4 hover:-translate-y-0.5 transition-transform" style={{ borderColor: u.color }}>
+                    <span className="h-10 w-10 shrink-0 rounded-full grid place-items-center text-white" style={{ background: u.color }}><BookA size={18} /></span>
+                    <span className="min-w-0"><span className="block font-semibold leading-snug">Glossary and flashcards</span><span className="block text-xs text-muted mt-0.5">50+ terms · flip cards</span></span>
+                  </Link>
+                </li>
+              )}
             </ol>
           </section>
         );

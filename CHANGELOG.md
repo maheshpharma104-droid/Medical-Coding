@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Concept lessons on charts, terminology, interview preparation, assigning fixes
+- Learn: new units "ICD-10-CM on a chart" (4 lessons) and "Procedure and CPT concepts on a chart" (4 lessons, synthetic IDs only). Each lesson has a fictional note with tappable highlights that say "code it", "do not code" or "evidence", and why.
+- Learn: "Coding terminology" unit (2 lessons) and a glossary of 51 terms with flashcards (/app/learn/glossary).
+- New Interview prep stage (/app/interview): readiness checklist from the learner's own progress, 3 server-graded mock tests, a 18-question practice bank with "answer out loud" timer, honest CV tips. Labelled practice only.
+- Assign charts: search, level filter, "pick first 50" (the old "Select all" picked 1,000+ charts and was refused by the 50-chart limit), clear message when over the limit.
+- Preview: Assign charts and "Get today's charts" now work (saved in the browser), plus glossary, interview and the new lessons.
+
 ## 2026-12-18 — Rebuilt from scratch for students
 - Old screens removed (kept on branch `archive/previous-ui`). New top menu: Home, Learn, Practice, Internship, Code lookup, and Team for trainers.
 - Learn: 7 clickable body-system diagrams with a "Find the part" quiz; 16 visual lessons with quizzes graded on the server (migration 0008 `grade_lesson`).

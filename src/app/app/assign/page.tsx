@@ -6,7 +6,7 @@ import { assignmentData } from "@/lib/services/charts";
 import { findSpecialty } from "@/lib/specialties";
 import { roleLabel } from "@/lib/roles";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/ui/page";
-import { AssignForm } from "./form";
+import { AssignBox } from "./box";
 
 export const metadata: Metadata = { title: "Assign charts" };
 
@@ -18,7 +18,7 @@ export default async function AssignPage({ searchParams }: { searchParams: Promi
     <div className="max-w-6xl space-y-5">
       <PageHeader title="Assign charts" description="Choose a specialty, tick the charts, tick the people (or a whole batch), set a due date and assign. Each person is notified and the charts appear on their Home page under Charts waiting for you." />
       {!d.project ? <Panel><EmptyState title="No active projects" body="Activate a project first under Projects." /></Panel> : (
-        <>
+        <div data-pv-assign className="space-y-5">
           <nav aria-label="Specialty" className="flex flex-wrap gap-2">
             {d.projects.map((p) => (
               <Link key={p.code} href={`?project=${p.code}`} aria-current={p.code === d.project!.code ? "page" : undefined}
@@ -27,11 +27,11 @@ export default async function AssignPage({ searchParams }: { searchParams: Promi
               </Link>
             ))}
           </nav>
-          <AssignForm key={d.project.code} projectCode={d.project.code}
+          <AssignBox key={d.project.code} projectCode={d.project.code}
             charts={d.charts.map((c) => ({ id: c.id, code: c.case_code, type: c.encounter_type, level: c.difficulty, patient: c.patient_name, open: c.open_count }))}
             learners={d.learners.map((u) => ({ id: u.id, name: u.full_name, email: u.email, roles: (u.roles as string[]).map(roleLabel).join(", "), open: u.open_count, advanced: u.advanced }))}
             batches={d.batches.map((b) => ({ id: b.id, name: b.name, members: b.members }))} />
-        </>
+        </div>
       )}
       <Panel title="Recent assignments">
         {d.recent.length === 0 ? <EmptyState title="Nothing assigned yet" /> : (

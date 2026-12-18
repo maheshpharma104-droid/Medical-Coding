@@ -18,6 +18,10 @@ import { generateCharts } from "../db/seed/chart-generator";
 import { SystemExplorer } from "@/components/learn/explorer";
 import { BodyMap } from "@/components/learn/diagrams";
 import { LessonPlayer, type GradeFn } from "@/components/learn/lesson-player";
+import { AssignForm, type AssignFn } from "@/app/app/assign/form";
+import { Glossary } from "@/components/learn/glossary";
+import { QuestionBank } from "@/components/learn/question-bank";
+import { INTERVIEW_SETS } from "@/content/interview";
 import { findSystem } from "@/content/anatomy";
 import { UNITS, findLesson } from "@/content/lessons";
 
@@ -213,3 +217,90 @@ if (lessonEl) {
       next={nx ? { href: `lesson-${nx.u.key}--${nx.l.slug}.html`, title: nx.l.title } : null} grade={grade} practiceHref="practice.html" />);
   }
 }
+
+// ---------------------------------------------------------------- team: assign charts (kept in this browser)
+interface TeamData { projects: { code: string; label: string; charts: Parameters<typeof AssignForm>[0]["charts"] }[]; learners: Parameters<typeof AssignForm>[0]["learners"]; batches: Parameters<typeof AssignForm>[0]["batches"] }
+const ASSIGNED = "mcq-preview-assigned-v1";
+type Assigned = { caseCode: string; personId: string; person: string; at: string };
+const loadAssigned = (): Assigned[] => { try { return JSON.parse(localStorage.getItem(ASSIGNED) ?? "[]"); } catch { return []; } };
+
+function TeamPreview({ data }: { data: TeamData }) {
+  const [code, setCode] = useState(data.projects[0]?.code);
+  const [list, setList] = useState(loadAssigned);
+  const project = data.projects.find((p) => p.code === code)!;
+  const assign: AssignFn = (raw) => {
+    const x = raw as { caseIds: string[]; userIds: string[]; mode: "everyone" | "share" };
+    const charts = project.charts.filter((c) => x.caseIds.includes(c.id));
+    const people = data.learners.filter((l) => x.userIds.includes(l.id));
+    const pairs = x.mode === "everyone" ? charts.flatMap((c) => people.map((p) => [c, p] as const)) : charts.map((c, i) => [c, people[i % people.length]] as const);
+    const all = loadAssigned(); const skipped: { caseCode: string; person: string; reason: string }[] = []; let created = 0;
+    for (const [c, p] of pairs) {
+      if (c.level !== "beginner" && !p.advanced) { skipped.push({ caseCode: c.code, person: p.name, reason: "advanced chart, student accounts get beginner charts only" }); continue; }
+      if (all.some((a) => a.caseCode === c.code && a.personId === p.id)) { skipped.push({ caseCode: c.code, person: p.name, reason: "already assigned" }); continue; }
+      all.unshift({ caseCode: c.code, personId: p.id, person: p.name, at: new Date().toISOString() }); created++;
+    }
+    try { localStorage.setItem(ASSIGNED, JSON.stringify(all)); } catch { /* page-only */ }
+    setList(all);
+    return Promise.resolve({ ok: true as const, result: { created, skipped } });
+  };
+  return (
+    <div className="space-y-5">
+      <nav aria-label="Specialty" className="flex flex-wrap gap-2">
+        {data.projects.map((p) => <button key={p.code} type="button" onClick={() => setCode(p.code)} aria-current={p.code === code ? "page" : undefined}
+          className={`h-9 px-3.5 inline-flex items-center rounded-lg border text-[13.5px] ${p.code === code ? "border-iris bg-iris text-white" : "border-line bg-panel hover:bg-subtle"}`}>{p.label}</button>)}
+      </nav>
+      <AssignForm key={code} projectCode={code} charts={project.charts} learners={data.learners} batches={data.batches} assign={assign} />
+      {list.length > 0 && (
+        <section className="rounded-xl border border-line bg-panel shadow-card">
+          <h2 className="px-4 h-11 flex items-center text-[13px] font-semibold border-b border-line">Assigned in this preview <span className="ml-auto text-xs font-normal text-muted">saved in this browser</span></h2>
+          <ul className="divide-y divide-line">{list.slice(0, 20).map((a, i) => (
+            <li key={i} className="px-4 py-2 flex items-center gap-3 text-sm"><span className="font-mono text-[13px]">{a.caseCode}</span><span className="flex-1">{a.person}</span>
+              <a href={`workspace.html#${encodeURIComponent(a.caseCode)}`} className="h-8 px-3 rounded-full bg-iris text-white text-xs font-semibold inline-flex items-center">Open chart</a></li>))}</ul>
+        </section>
+      )}
+    </div>
+  );
+}
+const teamEl = document.querySelector<HTMLElement>("[data-pv-assign]");
+const teamJson = document.getElementById("pv-team-data");
+if (teamEl && teamJson) { teamEl.innerHTML = ""; createRoot(teamEl).render(<TeamPreview data={JSON.parse(teamJson.textContent!)} />); }
+
+// ---------------------------------------------------------------- internship: today's charts (kept in this browser)
+const todayEl = document.querySelector<HTMLElement>("[data-pv-today-list]");
+const todayForm = document.querySelector<HTMLFormElement>("form[data-pv-today]");
+if (todayEl && todayForm) {
+  const key = `mcq-preview-today-${new Date().toISOString().slice(0, 10)}`;
+  const target = Number(todayForm.dataset.pvToday) || 3;
+  const Today = () => {
+    const [codes, setCodes] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { return []; } });
+    useEffect(() => {
+      const f = () => {
+        if (codes.length >= target) return;
+        const pool = (LIBRARY ??= generateCharts(1)).filter((k) => k.difficulty === "beginner" && !codes.includes(k.code));
+        const add = [...pool].sort(() => Math.random() - 0.5).slice(0, target - codes.length).map((k) => k.code);
+        const next = [...codes, ...add]; setCodes(next);
+        try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* page-only */ }
+      };
+      window.addEventListener("pv-today", f); return () => window.removeEventListener("pv-today", f);
+    }, [codes]);
+    const states = load();
+    return (<>
+      <h2 className="font-extrabold text-lg p-5 pb-3">Today&apos;s charts</h2>
+      {codes.length === 0 ? <p className="px-5 pb-6 text-muted">No charts yet today. Press <b>Get today&apos;s charts</b>.</p> : (
+        <ul className="divide-y divide-line">{codes.map((c) => { const k = libraryCase(c); const s = states[c]; return (
+          <li key={c} className="px-5 py-3 flex items-center gap-3">
+            <span className="text-[11px] font-bold rounded-full bg-subtle px-2 py-0.5">{k?.kind === "em" ? "E/M" : k?.kind === "surgery" ? "Surgery" : "HCC"}</span>
+            <span className="font-mono text-[13px]">{c}</span><span className="text-sm text-muted truncate flex-1">{k?.encounterType} · {k?.difficulty}</span>
+            {s?.score ? <span className="text-sm font-semibold text-mint">{Math.round(s.score.accuracyPct)}%</span>
+              : <a href={`workspace.html#${encodeURIComponent(c)}`} className="h-9 px-4 rounded-full bg-iris text-white text-sm font-semibold inline-flex items-center">Code</a>}
+          </li>); })}</ul>)}
+    </>);
+  };
+  todayEl.innerHTML = ""; createRoot(todayEl).render(<Today />);
+}
+
+// ---------------------------------------------------------------- glossary and interview question bank
+const glossEl = document.querySelector<HTMLElement>("[data-pv-glossary]");
+if (glossEl) { glossEl.innerHTML = ""; createRoot(glossEl).render(<Glossary />); }
+const qbankEl = document.querySelector<HTMLElement>("[data-pv-qbank]");
+if (qbankEl) { qbankEl.innerHTML = ""; createRoot(qbankEl).render(<QuestionBank sets={INTERVIEW_SETS} />); }

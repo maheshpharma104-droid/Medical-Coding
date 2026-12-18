@@ -75,6 +75,7 @@ export const COURSE_TRACKS = [
   { slug: "quality-auditing", title: "Quality Auditing", track: "audit", level: "advanced", summary: "Audit sampling, error classification and accuracy methods." },
   { slug: "denial-management", title: "Denial Management", track: "denials", level: "advanced", summary: "Denial reasons, root cause and appeal preparation." },
   { slug: "cdi", title: "Clinical Documentation Integrity", track: "cdi", level: "advanced", summary: "Documentation gaps and compliant provider query practice." },
+  { slug: "career-readiness", title: "Career Readiness and Interview Practice", track: "career", level: "intermediate", summary: "Mock interview tests and a question bank for coding job interviews. Practice only." },
 ] as const;
 
 interface ProjectTemplate {

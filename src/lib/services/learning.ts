@@ -4,13 +4,13 @@ import { z } from "zod";
 import { UNITS, findLesson, lessonKey } from "@/content/lessons";
 
 /** Learning path with the user's progress, read from lessons + lesson_progress. */
-export async function learningPath(c: PoolClient, userId: string) {
+export async function learningPath(c: PoolClient, userId: string, area: "learn" | "interview" = "learn") {
   const { rows } = await c.query(
     `select l.id, l.slug, p.status, p.score from lessons l join courses c on c.id = l.course_id
      left join lesson_progress p on p.lesson_id = l.id and p.user_id = $1
      where l.status = 'published' and c.institution_id is null`, [userId]);
   const bySlug = new Map(rows.map((r) => [r.slug as string, r]));
-  return UNITS.map((u) => {
+  return UNITS.filter((u) => (u.area ?? "learn") === area).map((u) => {
     const lessons = u.lessons.map((l) => {
       const r = bySlug.get(lessonKey(u.key, l.slug));
       return { slug: l.slug, title: l.title, minutes: l.minutes, id: (r?.id as string) ?? null, done: r?.status === "completed", score: r?.score == null ? null : Number(r.score) };
@@ -45,6 +45,6 @@ export async function learningSummary(c: PoolClient, userId: string) {
   const r = (await c.query(
     `select count(*)::int total, count(p.*) filter (where p.status = 'completed')::int done, round(avg(p.score))::int avg
      from lessons l join courses c on c.id = l.course_id left join lesson_progress p on p.lesson_id = l.id and p.user_id = $1
-     where l.status = 'published' and c.institution_id is null`, [userId])).rows[0];
+     where l.status = 'published' and c.institution_id is null and l.slug not like 'interview--%'`, [userId])).rows[0];
   return { total: r.total as number, done: r.done as number, avg: r.avg as number | null };
 }
