@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePermission, dbContext } from "@/lib/auth/session";
 import { withContext } from "@/lib/db/pool";
-import { assignmentData } from "@/lib/services/specialties";
+import { assignmentData } from "@/lib/services/charts";
 import { findSpecialty } from "@/lib/specialties";
 import { roleLabel } from "@/lib/roles";
 import { Badge, EmptyState, PageHeader, Panel } from "@/components/ui/page";

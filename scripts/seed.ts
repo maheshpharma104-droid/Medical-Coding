@@ -4,6 +4,7 @@
 import { Client } from "pg";
 import { ROLES, PERMISSIONS, ROLE_PERMISSIONS } from "../src/lib/auth/rbac";
 import { DEFAULT_BRANDING } from "../src/lib/branding/config";
+import { UNITS, lessonKey } from "../src/content/lessons";
 import { hashPassword } from "../src/lib/auth/password";
 import { seedDemoCoding } from "../db/seed/demo-seed";
 import { PROJECT_TEMPLATES, COURSE_TRACKS, ERROR_CATEGORIES, PLANS, CODE_SYSTEMS, RELEASE_REGISTRY } from "../db/seed/catalogue";
@@ -87,6 +88,34 @@ export async function seed(url: string, opts: { demoPassword?: string; quiet?: b
         [t.slug, t.title, t.track, t.level, t.summary, i],
       );
     }
+
+    // Learning path: lessons and knowledge checks from src/content/lessons.ts (published).
+    let lessonCount = 0;
+    for (const u of UNITS) {
+      const course = (await c.query(`select id from courses where institution_id is null and slug = $1`, [u.course])).rows[0];
+      if (!course) throw new Error(`course ${u.course} missing for unit ${u.key}`);
+      await c.query(`update courses set status = 'published' where id = $1`, [course.id]);
+      for (const [i, l] of u.lessons.entries()) {
+        const body = l.cards.map((k) => `## ${k.title}\n${k.body}`).join("\n\n");
+        const { rows } = await c.query(
+          `insert into lessons(course_id, slug, title, objectives, body_md, est_minutes, sort_order, status) values ($1,$2,$3,$4,$5,$6,$7,'published')
+           on conflict (course_id, slug) do update set title=excluded.title, objectives=excluded.objectives, body_md=excluded.body_md, est_minutes=excluded.est_minutes, sort_order=excluded.sort_order, status='published'
+           returning id`, [course.id, lessonKey(u.key, l.slug), l.title, l.objectives, body, l.minutes, i]);
+        await c.query(`delete from lesson_checks where lesson_id = $1`, [rows[0].id]);
+        for (const [qi, q] of l.checks.entries()) {
+          // Rotate choices so the right answer is not always first (deterministic).
+          const rot = (qi + i) % q.choices.length;
+          const choices = [...q.choices.slice(rot), ...q.choices.slice(0, rot)];
+          await c.query(`insert into lesson_checks(lesson_id, prompt, choices, answer_index, explanation) values ($1,$2,$3,$4,$5)`,
+            [rows[0].id, q.prompt, JSON.stringify(choices), choices.indexOf(q.choices[q.answer]), q.explanation]);
+        }
+        lessonCount++;
+      }
+    }
+    // Remove lessons that are no longer in the content file (and their progress) so the path stays consistent.
+    const keep = UNITS.flatMap((u) => u.lessons.map((l) => lessonKey(u.key, l.slug)));
+    await c.query(`delete from lessons l using courses c where c.id = l.course_id and c.institution_id is null and l.slug like '%--%' and not (l.slug = any($1))`, [keep]);
+    log("learning:", lessonCount, "published lessons in", UNITS.length, "units");
 
     for (const p of PROJECT_TEMPLATES) {
       const { rows } = await c.query(

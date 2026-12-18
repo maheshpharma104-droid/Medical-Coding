@@ -71,6 +71,41 @@ export async function seedDemoCoding(c: Client, tenantIds: Record<string, string
     }
     return n;
   };
+  // Simulated internship programmes (platform-wide) and a demo intern part-way through a 30-day programme.
+  const PROGRAMS = [
+    { name: "Foundation internship", days: 30, cases: 75, desc: "Four weeks on HCC, E/M and surgery charts: guidelines, training, an accuracy check and two weeks of production." },
+    { name: "Professional internship", days: 60, cases: 180, desc: "Eight weeks with a longer production phase and harder charts. Builds speed and consistency." },
+    { name: "Advanced internship", days: 90, cases: 300, desc: "Twelve weeks at production pace across all three specialties, ending with a full evaluation." },
+  ];
+  for (const pg of PROGRAMS) {
+    await c.query(
+      `insert into internship_programs(institution_id, name, duration_days, description, min_cases, min_accuracy_pct, min_attendance_pct)
+       select null, $1, $2, $3, $4, 90, 80 where not exists (select 1 from internship_programs where institution_id is null and name = $1)`, [pg.name, pg.days, pg.desc, pg.cases]);
+  }
+  const intern = (await c.query(`select id, institution_id from users where email = 'intern@lumenridge.demo.medcodeiq.test'`)).rows[0];
+  if (intern && !(await c.query(`select 1 from internship_enrollments where intern_id = $1`, [intern.id])).rowCount) {
+    const prog = (await c.query(`select id from internship_programs where institution_id is null and duration_days = 30 limit 1`)).rows[0];
+    const trainer = (await c.query(`select id from users where email = 'trainer@lumenridge.demo.medcodeiq.test'`)).rows[0]?.id ?? null;
+    const en = (await c.query(
+      `insert into internship_enrollments(program_id, institution_id, intern_id, trainer_id, phase, starts_on, ends_on)
+       values ($1,$2,$3,$4,'training', current_date - 11, current_date + 19) returning id`, [prog.id, intern.institution_id, intern.id, trainer])).rows[0].id;
+    const LOGS = [
+      [10, "Read the HCC project SOP and the MEAT lesson. Set up my workspace.", "Good start. Keep the SOP open while you code this week."],
+      [9, "Finished the body systems lessons. The heart diagram helped with heart failure types.", null],
+      [7, "Guidelines quizzes: missed the I12.9 question at first, now clear.", "Correct: hypertension plus CKD always goes to I12.9 or I13.0."],
+      [4, "First 3 training charts. Forgot Z79.4 on one diabetes chart.", "Medication list check: add it to your routine."],
+      [2, "3 charts, 100% on two. E/M levels still slow.", null],
+    ] as const;
+    for (const [ago, summary, fb] of LOGS) {
+      await c.query(`insert into internship_daily_logs(enrollment_id, institution_id, day, summary, mentor_feedback) values ($1,$2,current_date - $3::int,$4,$5)`, [en, intern.institution_id, ago, summary, fb]);
+    }
+    for (let ago = 11; ago >= 1; ago--) {
+      const dow = new Date(Date.now() - ago * 86400000).getDay();
+      if (dow === 0 || dow === 6) continue;
+      await c.query(`insert into internship_attendance(enrollment_id, institution_id, day, status) values ($1,$2,current_date - $3::int,$4)`, [en, intern.institution_id, ago, ago === 6 ? "leave" : "present"]);
+    }
+  }
+
   const a = await assign("coder@lumenridge.demo.medcodeiq.test", () => true);
   const b = await assign("student@lumenridge.demo.medcodeiq.test", (k) => k.difficulty === "beginner");
   const d = await assign("student@harbourline.demo.medcodeiq.test", (k) => k.difficulty === "beginner");

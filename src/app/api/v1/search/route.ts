@@ -23,7 +23,7 @@ export const GET = apiHandler("dashboard.view", async (req, s) => {
   const results = [
     ...modules,
     ...projects.rows.map((p) => ({ type: "project", title: `${p.code} · ${p.name}`, subtitle: p.fictional_client, href: `/app/projects/${p.code}` })),
-    ...(canAny(s.roles, ["learning.view", "learning.author"]) ? courses.rows.map((c) => ({ type: "course", title: c.title, subtitle: c.level, href: `/app/learning#${c.slug}` })) : []),
+    ...(canAny(s.roles, ["learning.view", "learning.author"]) ? courses.rows.map((c) => ({ type: "course", title: c.title, subtitle: c.level, href: `/app/learn` })) : []),
   ];
   return NextResponse.json({ q, results });
 }, { ratePerMinute: 90 });

@@ -45,16 +45,15 @@ describe("RBAC catalogue", () => {
 });
 
 describe("navigation", () => {
-  it("has the 21 modules with valid permissions and unique links", () => {
-    expect(NAV).toHaveLength(21);
+  it("has a short top menu (Home, Learn, Practice, Internship, Code lookup, Team) with valid permissions and unique links", () => {
+    expect(NAV.filter((m) => m.place === "top").map((m) => m.label)).toEqual(["Home", "Learn", "Practice", "Internship", "Code lookup", "Team"]);
     for (const m of NAV) for (const p of m.anyOf) expect(PERMISSIONS).toHaveProperty(p);
-    expect(new Set(NAV.map((m) => m.href)).size).toBe(21);
+    expect(new Set(NAV.map((m) => m.href)).size).toBe(NAV.length);
+  });
+  it("a student sees Home, Learn, Practice, Internship and Code lookup, but not Team", () => {
+    expect(NAV.filter((m) => m.place === "top" && m.anyOf.some((p) => can(["student"], p))).map((m) => m.key)).toEqual(["home", "learn", "practice", "internship", "encoder"]);
   });
   it("every role can reach the overview dashboard", () => {
     for (const r of Object.keys(ROLES)) expect(can([r], "dashboard.view"), r).toBe(true);
-  });
-  it("keyboard shortcuts are unique", () => {
-    const s = NAV.filter((m) => m.shortcut).map((m) => m.shortcut);
-    expect(new Set(s).size).toBe(s.length);
   });
 });

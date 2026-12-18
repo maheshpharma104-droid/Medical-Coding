@@ -1,9 +1,9 @@
 import {
-  LayoutDashboard, ListChecks, Binary, FolderKanban, Briefcase, FileText, Sparkles, GraduationCap,
-  ClipboardCheck, Award, ShieldCheck, BarChart3, BookA, BookOpen, Bell, Settings2, CreditCard, Home, Search, Building2, MessageSquareText, Receipt, Layers, UserPlus, type LucideIcon,
+  Home, GraduationCap, FileText, Briefcase, Search, Users, ListChecks, FolderKanban, Bell, Building2, Settings2, Palette,
+  HeartPulse, Puzzle, Binary, Activity, Stethoscope, Scissors, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS: Record<string, LucideIcon> = {
-  LayoutDashboard, ListChecks, Binary, FolderKanban, Briefcase, FileText, Sparkles, GraduationCap,
-  ClipboardCheck, Award, ShieldCheck, BarChart3, BookA, BookOpen, Bell, Settings2, CreditCard, Home, Search, Building2, MessageSquareText, Receipt, Layers, UserPlus,
+  Home, GraduationCap, FileText, Briefcase, Search, Users, ListChecks, FolderKanban, Bell, Building2, Settings2, Palette,
+  HeartPulse, Puzzle, Binary, Activity, Stethoscope, Scissors,
 };

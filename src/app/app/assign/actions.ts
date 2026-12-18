@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { requirePermission, dbContext } from "@/lib/auth/session";
 import { withContext } from "@/lib/db/pool";
-import { assignCharts, AssignError, type AssignResult } from "@/lib/services/specialties";
+import { assignCharts, AssignError, type AssignResult } from "@/lib/services/charts";
 
 export type AssignState = { ok: true; result: AssignResult } | { ok: false; error: string } | null;
 

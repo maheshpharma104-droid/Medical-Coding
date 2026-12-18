@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Pool } from "pg";
 import { withContext, type DbContext } from "@/lib/db/pool";
-import { assignCharts, assignmentData, specialtyDetail, specialtyOverview } from "@/lib/services/specialties";
+import { assignCharts, assignmentData, specialtyDetail, specialtyOverview } from "@/lib/services/charts";
 import { appPool, ownerPool, userCtx } from "../helpers";
 
 const started = new Date();
